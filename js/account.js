@@ -36,28 +36,19 @@ async people(){const s=await lib(),[a,b]=await Promise.all([s.from('profiles').s
 async setRole(id,role,active){ok(await(await lib()).rpc('set_role',{p_user:id,p_role:role,p_active:active}))},
 async products(){const r=await fetch(CFG.url+'/rest/v1/products?select=k,name,price,stock,visible&order=name',{headers:{apikey:CFG.key}});if(!r.ok)throw Error('network');return r.json()},
 async product(k,v){ok(await(await lib()).from('products').update(v).eq('k',k))}}})();
-// ---- the preview, kept only in this browser, with sample people and orders
-const Demo=(()=>{const day=36e5,T=h=>new Date(Date.now()-h*day).toISOString(),U=(id,full_name,role,phone,town='',address='')=>({id,full_name,role,phone,town,address,active:true,email:id+'@example.com',created_at:T(90)});
-const seq=['placed','preparing','ready','assigned','out','delivered'];
-const mk=(n,cid,status,h,L,x={})=>{const u=PEOPLE.find(p=>p.id==cid),items=L.map(([k,qty])=>({k,name:by(k).n,note:'',qty,price:by(k).p})),subtotal=items.reduce((t,i)=>t+i.qty*i.price,0),ship=x.ship||'home',fee=ship=='pickup'||subtotal>=75?0:5,total=subtotal+fee,at=seq.indexOf(status),r=at>2&&ship=='home';
-return{id:'o'+n,code:'VEL-'+(0x5A10C00+n*7919).toString(16).toUpperCase(),customer_id:cid,customer_name:u.full_name,phone:u.phone,address:ship=='home'?u.address:'',town:ship=='home'?u.town:'',ship,method:'paystack',paid:true,note:'',status,subtotal,discount:0,fee,total,ghs_total:total*RATE,rider_id:r?'rider':null,rider_name:r?'Kojo (sample rider)':null,rider_phone:r?'020 000 0003':null,created_at:T(h),updated_at:T(h/3),pin:String(1000+n*713),items,events:seq.slice(0,at+1).filter(s=>ship=='home'||!['assigned','out'].includes(s)).map((s,i)=>({id:i,status:s,at:T(h-i*h/(at+2))})),...x}};
-const PEOPLE=[U('customer','Ama (sample customer)','customer','020 000 0001','Kumasi','12 Sample Street'),U('seller','Esi (sample seller)','seller','020 000 0002'),U('rider','Kojo (sample rider)','rider','020 000 0003'),U('admin','Admin (sample)','admin','020 000 0004'),U('yaw','Yaw (sample customer)','customer','020 000 0005','Accra','4 Example Lane')];
-const fresh=()=>({me:null,people:structuredClone(PEOPLE),n:6,asks:[{user_id:'yaw',role:'rider',note:'I have a motorbike and know Kumasi well.',status:'waiting'}],stock:Object.fromEntries(P.map((p,i)=>[p.k,{stock:i%6==4?3:null,visible:true}])),orders:[mk(1,'customer','out',5,[['rgold',1],['milk',3]]),mk(2,'yaw','placed',1,[['pairings',2]]),mk(3,'yaw','preparing',3,[['gift',1],['berry',2]]),mk(4,'customer','ready',4,[['grand',1]]),mk(5,'yaw','delivered',50,[['trio',1],['dark',2]]),mk(6,'customer','ready',2,[['coco',4]],{ship:'pickup'})]});
-let D=read('velodemo3',null)||fresh();const keep=()=>save('velodemo3',D),ord=id=>D.orders.find(o=>o.id==id),copy=x=>structuredClone(x),recent=(a,b)=>b.created_at<a.created_at?-1:1;
+// ---- the preview, kept only in this browser. Passwords are never stored
+const Demo=(()=>{const T=()=>new Date().toISOString(),copy=x=>x==null?null:structuredClone(x),low=e=>e.trim().toLowerCase();
+let D=read('velodemo4',null)||{me:null,people:[],orders:[]};const keep=()=>save('velodemo4',D),ord=id=>D.orders.find(o=>o.id==id),person=e=>D.people.find(p=>p.email==low(e));
+const enter=(email,full_name='')=>{let p=person(email);if(!p){p={id:'u'+Date.now().toString(36),full_name,email:low(email),phone:'',address:'',town:'',role:'customer',active:true,created_at:T()};D.people.push(p)}D.me=p.id;keep()};
 return{
-async user(){return D.me&&copy(D.people.find(p=>p.id==D.me))},as(id){D.me=id;keep()},reset(){D=fresh();keep()},
-async signUp(name){const p=D.people[0];p.full_name=name;D.me='customer';keep();return'in'},async signIn(){D.me='customer';keep()},async oauth(){D.me='customer';keep();return'in'},
+async user(){return copy(D.people.find(p=>p.id==D.me))},async signUp(name,email){if(person(email))throw Error('That email already has an account. Please sign in.');enter(email,name);return'in'},
+async signIn(email){if(!person(email))throw Error('We do not know that email yet. Please create an account first.');enter(email)},
+async oauth(p){throw Error((p=='google'?'Google':'Apple')+' sign-in works on the live site. Please use an email here.')},
 async forgot(){},async newPass(){},async signOut(){D.me=null;keep()},async save(v){Object.assign(D.people.find(p=>p.id==me.id),v);keep()},
-async mine(){return copy(D.orders.filter(o=>o.customer_id==me.id).sort(recent))},async all(){return copy(D.orders.sort(recent)).map(o=>o.customer_id==me.id?o:{...o,pin:undefined})},async runs(){return copy(D.orders.filter(o=>o.rider_id==me.id)).map(o=>({...o,pin:undefined}))},
-async jobs(){return D.orders.filter(o=>o.ship=='home'&&o.status=='ready'&&!o.rider_id).map(o=>({id:o.id,code:o.code,town:o.town,items:o.items.reduce((t,i)=>t+i.qty,0),method:o.method,paid:o.paid,ghs_total:o.ghs_total,created_at:o.created_at}))},
-async one(id){const o=copy(ord(id)||null);if(o&&o.customer_id!=me.id)delete o.pin;return o},
-async place(v){const t=totals(v.ship),n=++D.n,o={id:'o'+n+Date.now().toString(36),code:'VEL-'+Math.random().toString(16).slice(2,9).toUpperCase(),customer_id:me.id,customer_name:v.name,phone:v.phone,address:v.address,town:v.town,ship:v.ship,method:v.method,paid:false,note:v.note,status:'placed',subtotal:t.sub,discount:t.off,fee:t.fee,total:t.all,ghs_total:t.all*RATE,created_at:T(0),updated_at:T(0),pin:String(1000+Math.floor(Math.random()*9000)),items:Object.entries(cart).map(([i,q])=>({k:i,name:item(i).n,note:item(i).note||'',qty:q,price:item(i).p})),events:[{id:0,status:'placed',at:T(0)}]};D.orders.push(o);keep();return{id:o.id,code:o.code}},
-async move(id,to,pin){const o=ord(id);if(to=='delivered'&&pin!=o.pin)return'wrong-pin';if(to=='assigned')Object.assign(o,{rider_id:me.id,rider_name:me.full_name,rider_phone:me.phone});if(to=='ready')o.rider_id=o.rider_name=null;if(to=='delivered')o.paid=true;o.status=to;o.updated_at=T(0);o.events.push({id:o.events.length,status:to,at:T(0)});keep();return'ok'},
-async pay(id){ord(id).paid=true;keep();return true},async check(){return{}},
-async request(){return D.asks.find(a=>a.user_id==me.id)||null},async apply(role,note){D.asks=D.asks.filter(a=>a.user_id!=me.id);D.asks.push({user_id:me.id,role,note,status:'waiting'});keep()},
-async people(){return copy(D.people).map(p=>({...p,ask:D.asks.find(a=>a.user_id==p.id&&a.status=='waiting')}))},
-async setRole(id,role,active){Object.assign(D.people.find(p=>p.id==id),{role,active});D.asks.forEach(a=>{if(a.user_id==id)a.status=a.role==role?'approved':'declined'});keep()},
-async products(){return P.map(p=>({k:p.k,name:p.n,price:p.p,...D.stock[p.k]}))},async product(k,v){if(v.price!=null)by(k).p=v.price;D.stock[k]={stock:v.stock,visible:v.visible};keep()}}})();
+async mine(){return copy(D.orders.filter(o=>o.customer_id==me.id).sort((a,b)=>b.created_at>a.created_at?1:-1))},async one(id){const o=ord(id);return o&&o.customer_id==me.id?copy(o):null},
+async place(v){const t=totals(v.ship),o={id:'o'+Date.now().toString(36),code:'VEL-'+Math.random().toString(16).slice(2,9).toUpperCase(),customer_id:me.id,customer_name:v.name,phone:v.phone,address:v.address,town:v.town,ship:v.ship,method:v.method,paid:false,note:v.note,status:'placed',subtotal:t.sub,discount:t.off,fee:t.fee,total:t.all,ghs_total:t.all*RATE,created_at:T(),updated_at:T(),pin:String(1000+Math.floor(Math.random()*9000)),items:Object.entries(cart).map(([i,q])=>({k:i,name:item(i).n,note:item(i).note||'',qty:q,price:item(i).p})),events:[{id:0,status:'placed',at:T()}]};D.orders.push(o);keep();return{id:o.id,code:o.code}},
+async move(id,to){const o=ord(id);o.status=to;o.updated_at=T();o.events.push({id:o.events.length,status:to,at:T()});keep();return'ok'},
+async pay(id){ord(id).paid=true;keep();return true},async check(){return{}},async products(){return[]}}})();
 const DB=LIVE?Real:Demo;
 // ---- live prices and stock
 const shelf={};async function restock(){try{for(const r of await DB.products()){shelf[r.k]=r;const p=by(r.k);if(p)p.p=+r.price}document.querySelectorAll('.card').forEach(c=>c.querySelector('.row b').dataset.usd=by(c.dataset.k).p);draw();dress()}catch(e){}}
@@ -68,15 +59,14 @@ function paintMe(){const t=me?'My account':'Sign in or sign up';$('menuacc').tex
 $('acc').onclick=()=>location.hash='#/account';
 let after=null;const busy=(b,on,t)=>{b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent=t||'One moment…'}else b.textContent=b.dataset.t||b.textContent};
 const field=(l,x)=>`<label class="fl"><span>${l}</span>${x}</label>`;
-const demoBar=()=>LIVE?'':`<div class="demo"><p><b>This is a preview.</b> Real accounts work on the live site. Choose who to be:</p><div class="chips">${Object.entries(ROLE).map(([k,l])=>`<button type="button" data-as="${k}" aria-pressed="${me?.id==k}">${l}</button>`).join('')}</div></div>`;
-const wireDemo=()=>V.querySelectorAll('[data-as]').forEach(b=>b.onclick=async()=>{Demo.as(b.dataset.as);await whoami();tab='';if(after){const h=after;after=null;location.hash=h}else account()});
+const demoBar=()=>LIVE?'':'<p class="demo">This is a preview. Your account and orders stay in this browser only.</p>';
 // ---- sign in, sign up
 let upMode=false;
 function signin(){V.innerHTML=`<div class="auth"><div class="authpic"><img src="img/p/rdark2.jpg" alt="" onerror="this.src='img/p/rdark.jpg'"></div><div><h1>${upMode?'Create your account':'Sign in'}</h1><p class="sub">${upMode?'Track your orders, save your address and check out faster.':'Welcome back.'}</p>${demoBar()}
 <div class="oa"><button type="button" data-oa="google">Continue with Google</button><button type="button" data-oa="apple">Continue with Apple</button></div><p class="or"><span>or use your email</span></p>
 <form id="sf">${upMode?field('Full name','<input name="name" required maxlength="80" autocomplete="name">'):''}${field('Email','<input name="email" type="email" required autocomplete="email">')}${field('Password',`<input name="pw" type="password" required minlength="8" autocomplete="${upMode?'new-password':'current-password'}">`)}${upMode?'<p class="note">At least 8 characters.</p>':''}<button class="solid">${upMode?'Create account':'Sign in'}</button><p id="smsg" role="status"></p></form>
 <p class="swap">${upMode?'Already have an account?':'New to VELŌ?'} <button type="button" id="swap">${upMode?'Sign in':'Create an account'}</button>${upMode?'':' <button type="button" id="forgot">Forgot password?</button>'}</p></div></div>`;
-wireDemo();const f=$('sf'),msg=t=>$('smsg').textContent=t,go=async()=>{await whoami();const h=after||'#/account';after=null;if(location.hash==h)route();else location.hash=h};
+const f=$('sf'),msg=t=>$('smsg').textContent=t,go=async()=>{upMode=false;await whoami();const h=after||'#/account';after=null;if(location.hash==h)route();else location.hash=h};
 $('swap').onclick=()=>{upMode=!upMode;signin();V.querySelector('h1').focus?.()};
 V.querySelectorAll('[data-oa]').forEach(b=>b.onclick=async()=>{busy(b,1);if(after)save('veloafter',after);try{if(await DB.oauth(b.dataset.oa)=='in')return go()}catch(e){msg(say(e))}busy(b,0)});
 if($('forgot'))$('forgot').onclick=async()=>{const e=f.elements.email;if(!e.reportValidity())return;try{await DB.forgot(e.value);msg('If that email has an account, a reset link is on its way.')}catch(x){msg(say(x))}};
@@ -98,11 +88,11 @@ function wireOrders(redo){V.querySelectorAll('[data-mv]').forEach(b=>b.onclick=a
 V.querySelectorAll('[data-pin]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');busy(b,1);try{const r=await DB.move(f.dataset.pin,'delivered',f.querySelector('input').value);if(r=='wrong-pin'){toast('That PIN is not right. Ask the customer to check it.');return busy(b,0)}toast('Delivered. Well done.');redo()}catch(x){toast(say(x));busy(b,0)}});
 V.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{const o=shown.find(x=>x.id==b.dataset.again);let n=0;o.items.forEach(i=>{if(by(i.k)&&!by(i.k).go&&left(i.k)){add(i.k,i.qty);n++}else if(made[i.k]){add(i.k,i.qty);n++}});toast(n?'Added to your bag.':'Those were made to order. Please build them again.')})}
 // ---- account page
-let tab='',poll;const TABS={customer:[['mine','My orders'],['me','My details'],['join','Work with us']],seller:[['prep','Orders'],['stock','Products'],['mine','My orders'],['me','My details']],rider:[['ride','Deliveries'],['mine','My orders'],['me','My details']],admin:[['over','Overview'],['prep','Orders'],['people','People'],['stock','Products'],['mine','My orders'],['me','My details']]};
+let tab='',poll;const TABS={customer:[['mine','My orders'],['me','My details']],seller:[['prep','Orders'],['stock','Products'],['mine','My orders'],['me','My details']],rider:[['ride','Deliveries'],['mine','My orders'],['me','My details']],admin:[['over','Overview'],['prep','Orders'],['people','People'],['stock','Products'],['mine','My orders'],['me','My details']]};
 async function account(){if(!me){V.innerHTML='<h1>My account</h1><p class="sub">Loading…</p>';const h=location.hash;await whoami();if(location.hash!=h)return;if(!me)return signin()}
-const T=TABS[me.role];if(!T.some(t=>t[0]==tab))tab=T[0][0];
-V.innerHTML=`<div class="achead"><div><h1>Hello${me.full_name?', '+esc(me.full_name.split(' ')[0]):''}</h1><p class="sub">${ROLE[me.role]} account · ${esc(me.email)}</p></div><button id="out">Sign out</button></div>${demoBar()}<div class="chips tabs" role="group" aria-label="Account pages">${T.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k==tab}">${l}</button>`).join('')}</div><h2 class="sr" id="tabname">${T.find(t=>t[0]==tab)[1]}</h2><div id="pane"><p class="sub">Loading…</p></div>`;
-wireDemo();$('out').onclick=async()=>{await DB.signOut();me=null;paintMe();tab='';toast('You are signed out.');account()};
+const role=CFG.team?me.role:'customer',T=TABS[role];if(!T.some(t=>t[0]==tab))tab=T[0][0];
+V.innerHTML=`<div class="achead"><div><h1>Hello${me.full_name?', '+esc(me.full_name.split(' ')[0]):''}</h1><p class="sub">${role=='customer'?'':ROLE[role]+' account · '}${esc(me.email)}</p></div><button id="out">Sign out</button></div><div class="chips tabs" role="group" aria-label="Account pages">${T.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k==tab}">${l}</button>`).join('')}</div><h2 class="sr" id="tabname">${T.find(t=>t[0]==tab)[1]}</h2><div id="pane"><p class="sub">Loading…</p></div>`;
+$('out').onclick=async()=>{await DB.signOut();me=null;paintMe();tab='';toast('You are signed out.');account()};
 V.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;V.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x==b));$('tabname').textContent=b.textContent;pane(true)});pane(true)}
 let lastPane='';
 async function pane(fresh){const t=tab,box=$('pane');clearTimeout(poll);if(!box)return;const redo=()=>pane(true);
@@ -168,3 +158,6 @@ await whoami();if(back||ref)history.replaceState(null,'',location.pathname+locat
 if(ref){location.hash='#/account';try{const r=await DB.check(ref);toast(r.paid?'Payment received. Thank you.':'The payment did not go through. You can try again.');if(r.order)location.hash='#/track/'+r.order}catch(e){toast(say(e))}}
 else if(back&&location.hash!='#/newpass'){if(q.has('error'))toast('That sign-in did not finish. Please try again.');const h=read('veloafter',null)||'#/account';save('veloafter','null');location.hash=h}
 else if(['#/checkout'].includes(location.hash))route()})();
+new IntersectionObserver(e=>document.body.classList.toggle('atfoot',e[0].isIntersecting)).observe(document.querySelector('footer'));
+// on phones the chat button steps aside while you scroll down through products
+{let y=0;addEventListener('scroll',()=>{const n=scrollY;if(Math.abs(n-y)>12){document.body.classList.toggle('goingdown',n>y&&n>120);y=n}},{passive:true})}

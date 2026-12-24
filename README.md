@@ -16,7 +16,7 @@ This is a portfolio project. No orders or payments are taken.
 - Prices in dollars or cedis (fixed demo rate)
 - Bag, wishlist and checkout with Paystack (Mobile Money or card) or cash. Discount code `VELO10`
 - Accounts by email, with Google and Apple ready to switch on
-- Four roles: customer, seller, rider and admin, each with their own pages
+- Seller, rider and admin pages, off for now (`team` in `js/config.js`)
 - Order tracking, with a PIN the rider needs to complete a delivery
 - WhatsApp and phone contact, and ordering by WhatsApp
 - Works on phones, tablets and laptops, with keyboard and reduced-motion support
@@ -43,7 +43,7 @@ HTML, CSS and JavaScript, with GSAP for scroll animation, three.js for live 3D a
 
 ## Accounts and payments
 
-Real accounts work only on the addresses listed in `js/config.js`. Anywhere else, or with `?demo` in the address, the site shows a preview with sample people and orders.
+Real accounts work only on the addresses listed in `js/config.js`. Anywhere else, or with `?demo` in the address, the site shows a preview that keeps accounts and orders in that browser only.
 
 Prices, discounts and totals are worked out in the database, never in the browser. Only an admin can give someone a role. An order counts as paid only after Paystack confirms the amount.
 
