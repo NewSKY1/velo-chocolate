@@ -1,6 +1,6 @@
 // ---- accounts, orders and deliveries
 const LIVE=CFG.hosts.includes(location.hostname)&&!location.search.includes('demo');
-const say=e=>{const t=String(e&&e.message||e);return /fetch|network|load/i.test(t)?'We could not reach the shop. Check your connection and try again.':/not authorized/i.test(t)?'We cannot email that address yet. Please use Google, or message us on WhatsApp.':t};
+const say=e=>{const t=String(e&&e.message||e);return /fetch|network|load/i.test(t)?'We could not reach the shop. Check your connection and try again.':/rate limit/i.test(t)?'We have sent too many emails this hour. Please use Google, or try again in an hour.':/not confirmed/i.test(t)?'Please open the link we emailed you first, then sign in.':/invalid login/i.test(t)?'That email and password do not match.':/not authorized/i.test(t)?'We cannot email that address yet. Please use Google, or message us on WhatsApp.':t};
 const waNum=n=>{const d=String(n).replace(/\D/g,'');return d.startsWith('0')?'233'+d.slice(1):d},wa=(n,t)=>`https://wa.me/${waNum(n)}${t?'?text='+encodeURIComponent(t):''}`;
 const ROLE={customer:'Customer',seller:'Seller',rider:'Rider',admin:'Admin'},STAT={placed:'Order placed',preparing:'Being prepared',ready:'Ready',assigned:'Rider assigned',out:'On the way',delivered:'Delivered',cancelled:'Cancelled'};
 const when=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -14,7 +14,7 @@ const tidy=o=>({...o,items:o.order_items||[],events:(o.order_events||[]).sort((a
 const pay=async b=>{const s=await lib(),{data,error}=await s.functions.invoke('paystack',{body:b});if(error){let t;try{t=(await error.context.json()).error}catch(e){}throw Error(t||'network')}return data};
 return{
 async user(){const s=await lib(),{data:{session}}=await s.auth.getSession();if(!session)return null;const p=ok(await s.from('profiles').select('*').eq('id',session.user.id).maybeSingle());return p&&{...p,email:session.user.email}},
-async signUp(name,email,password){const d=ok(await(await lib()).auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:home()}}));return d.session?'in':'confirm'},
+async signUp(name,email,password){const d=ok(await(await lib()).auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:home()}}));if(d.user&&d.user.identities&&!d.user.identities.length)throw Error('That email already has an account. Please sign in.');return d.session?'in':'confirm'},
 async signIn(email,password){ok(await(await lib()).auth.signInWithPassword({email,password}))},
 async oauth(provider){const s=await fetch(CFG.url+'/auth/v1/settings',{headers:{apikey:CFG.key}}).then(r=>r.json());if(!s.external?.[provider])throw Error((provider=='google'?'Google':'Apple')+' sign-in is not switched on yet. Please use your email.');ok(await(await lib()).auth.signInWithOAuth({provider,options:{redirectTo:home()}}))},
 async idToken(token,nonce){ok(await(await lib()).auth.signInWithIdToken({provider:'google',token,nonce}))},
@@ -63,13 +63,13 @@ let after=null;const busy=(b,on,t)=>{b.disabled=on;if(on){b.dataset.t=b.textCont
 const field=(l,x)=>`<label class="fl"><span>${l}</span>${x}</label>`;
 const demoBar=()=>LIVE?'':'<p class="demo">This is a preview. Your account and orders stay in this browser only.</p>';
 // ---- sign in, sign up
-let upMode=false;
-function signin(){V.innerHTML=`<div class="auth"><div class="authpic"><img src="img/p/rdark2.jpg" alt="" onerror="this.src='img/p/rdark.jpg'"></div><div><h1>${upMode?'Create your account':'Sign in'}</h1><p class="sub">${upMode?'Track your orders, save your address and check out faster.':'Welcome back.'}</p>${demoBar()}
+let upMode=false,notice='';
+function signin(){V.innerHTML=`<div class="auth"><div class="authpic"><img src="img/p/rdark2.jpg" alt="" onerror="this.src='img/p/rdark.jpg'"></div><div><h1>${upMode?'Create your account':'Sign in'}</h1><p class="sub">${upMode?'Track your orders, save your address and check out faster.':'Welcome back.'}</p>${demoBar()}${notice?`<p class="okbox" role="status">${notice}</p>`:''}
 <div class="oa"><button type="button" data-oa="google">Continue with Google</button>${CFG.apple?'<button type="button" data-oa="apple">Continue with Apple</button>':''}</div><p class="or"><span>or use your email</span></p>
 <form id="sf">${upMode?field('Full name','<input name="name" required maxlength="80" autocomplete="name">'):''}${field('Email','<input name="email" type="email" required autocomplete="email">')}${field('Password',`<input name="pw" type="password" required minlength="8" autocomplete="${upMode?'new-password':'current-password'}">`)}${upMode?'<p class="note">At least 8 characters.</p>':''}<button class="solid">${upMode?'Create account':'Sign in'}</button><p id="smsg" role="status"></p></form>
 <p class="swap">${upMode?'Already have an account?':'New to VELŌ?'} <button type="button" id="swap">${upMode?'Sign in':'Create an account'}</button>${upMode?'':' <button type="button" id="forgot">Forgot password?</button>'}</p></div></div>`;
-const f=$('sf'),msg=t=>$('smsg').textContent=t,go=async()=>{upMode=false;await whoami();const h=after||home$();after=null;if(location.hash==h)route();else location.hash=h};
-$('swap').onclick=()=>{upMode=!upMode;signin();V.querySelector('h1').focus?.()};
+const f=$('sf'),msg=t=>$('smsg').textContent=t,go=async()=>{upMode=false;notice='';await whoami();const h=after||home$();after=null;if(location.hash==h)route();else location.hash=h};
+$('swap').onclick=()=>{upMode=!upMode;notice='';signin();V.querySelector('h1').focus?.()};
 V.querySelectorAll('[data-oa]').forEach(b=>b.onclick=async()=>{busy(b,1);if(after)save('veloafter',after);try{if(await DB.oauth(b.dataset.oa)=='in')return go()}catch(e){msg(say(e))}busy(b,0)});
 if(LIVE&&CFG.googleId&&(CFG.googleDirect||location.search.includes('gis')))directGoogle(go,msg);
 if($('forgot'))$('forgot').onclick=async()=>{const e=f.elements.email;if(!e.reportValidity())return;try{await DB.forgot(e.value);msg('If that email has an account, a reset link is on its way.')}catch(x){msg(say(x))}};
@@ -150,13 +150,14 @@ function contact(){V.innerHTML=`<h1>Contact</h1><p class="sub">Questions, gifts 
 <h2>Write a message</h2><p class="sub">We will open WhatsApp with your message ready to send.</p><form class="form" id="cf">${field('Your name','<input name="n" required autocomplete="name">')}${field('Topic','<select name="t"><option>A question</option><option>An order</option><option>Gifting</option><option>Wholesale</option></select>')}${field('Message','<textarea name="m" required rows="5"></textarea>')}<button class="solid">Open WhatsApp</button><p id="cmsg" role="status"></p></form>`;
 $('cf').onsubmit=e=>{e.preventDefault();const f=e.target.elements,u=wa(CFG.phone,`Hello VELŌ, I am ${f.n.value.trim()}. ${f.t.value}: ${f.m.value.trim()}`);$('cmsg').innerHTML=`Your message is ready. <a target="_blank" rel="noopener" href="${esc(u)}">Send it on WhatsApp →</a>`;const a=$('cmsg').firstElementChild;a.click();a.focus()}}
 document.querySelectorAll('[data-wa]').forEach(a=>a.href=wa(CFG.phone,'Hello VELŌ, '));document.querySelectorAll('[data-tel]').forEach(a=>a.href='tel:+'+CFG.phone);document.querySelectorAll('[data-ph]').forEach(a=>a.textContent=CFG.phoneText);
-Object.assign(PAGES,{account,signin(){if(me){location.replace('#/account');return}signin()},newpass,track,checkout,contact});
+addEventListener('hashchange',()=>{if(location.hash!='#/signin')notice=''});
+Object.assign(PAGES,{account,signin(){if(me&&!notice){location.replace('#/account');return}signin()},newpass,track,checkout,contact});
 // ---- start: who is here, and are we back from Paystack or a sign-in page
-(async()=>{const q=new URLSearchParams(location.search),ref=q.get('reference'),back=q.has('code')||q.has('error');restock();
+(async()=>{const tok=()=>{try{return Object.keys(localStorage).filter(k=>k.endsWith('-auth-token')).map(k=>JSON.parse(localStorage[k]).access_token).join()}catch(e){return''}},old=tok();const q=new URLSearchParams(location.search),ref=q.get('reference'),back=q.has('code')||q.has('error');restock();
 const known=!LIVE||back||ref||(()=>{try{return Object.keys(localStorage).some(k=>k.startsWith('sb-'))}catch(e){return false}})();if(!known)return paintMe();
 await whoami();if(back||ref)history.replaceState(null,'',location.pathname+location.hash);
 if(ref){location.hash='#/account';try{const r=await DB.check(ref);toast(r.paid?'Payment received. Thank you.':'The payment did not go through. You can try again.');if(r.order)location.hash='#/track/'+r.order}catch(e){toast(say(e))}}
-else if(back&&location.hash!='#/newpass'){if(q.has('error'))toast('That sign-in did not finish. Please try again.');const h=read('veloafter',null)||home$();save('veloafter','null');location.hash=h}
+else if(back&&location.hash!='#/newpass'){const used=/otp_expired|expired/.test(q.get('error_code')+q.get('error_description')),other=me?` You are still signed in here as ${esc(me.email||me.full_name)}. Signing in below switches account.`:'';if(used||q.has('code')&&!(me&&tok()!=old)){upMode=false;notice=used?`<b>This link has already been used or has expired.</b><br>If you opened it before, your account is ready. Sign in with your email and password.${other}`:`<b>Your email is confirmed.</b><br>Sign in with your email and password.${other}<br>Choosing a new password? Open that link in the same browser you asked from.`;if(location.hash=='#/signin')route();else location.hash='#/signin';return}if(q.has('error'))toast('That sign-in did not finish. Please try again.');const h=read('veloafter',null)||home$();save('veloafter','null');location.hash=h}
 else if(['#/checkout'].includes(location.hash))route()})();
 new IntersectionObserver(e=>document.body.classList.toggle('atfoot',e[0].isIntersecting)).observe(document.querySelector('footer'));
 // on phones the chat button steps aside while you scroll down through products
