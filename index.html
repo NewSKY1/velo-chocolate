@@ -30,7 +30,7 @@
 <header>
 <button class="ic menu" aria-label="Menu" aria-expanded="false"><svg class="" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14h32M8 24h32M8 34h32"/></svg></button>
 <a class="logo" href="#top" aria-label="VELŌ CHOCOLATE, home"><img src="img/monogram.png" alt=""><span>VELŌ<small>CHOCOLATE</small></span></a>
-<nav><a class="on" href="#top">Home</a><a href="#/collections">Collection</a><a href="#/create">Create</a><a href="#/story">Our Story</a><a href="#/journal">Journal</a><a href="#/contact">Contact</a><button class="cur" type="button"></button></nav>
+<nav><a class="on" href="#top">Home</a><a href="#/collections">Collection</a><a href="#/create">Create</a><a href="#/story">Our Story</a><a href="#/journal">Journal</a><a href="#/contact">Contact</a><a class="macc" id="menuacc" href="#/account">Sign in or sign up</a><span class="mway"><a data-wa target="_blank" rel="noopener"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 40l3-9a16 16 0 1 1 6 6z"/><path d="M17 20h14M17 27h9"/></svg>WhatsApp</a><a data-tel><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8h7l3 9-5 4a24 24 0 0 0 10 10l4-5 9 3v7a4 4 0 0 1-4 4C20 40 8 28 8 12a4 4 0 0 1 4-4z"/></svg>Call</a></span><button class="cur" type="button"></button></nav>
 <button class="ic acc" id="acc" aria-label="Account"><b>Account</b><svg class="" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="19"/><circle cx="24" cy="19" r="7"/><path d="M12 38c5-12 19-12 24 0"/></svg></button>
 <a class="btn pill" href="#/shop">Shop Collection →</a>
 <a class="find" href="#/search" aria-label="Search"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="21" cy="21" r="13"/><path d="m31 31 10 10"/></svg></a>
@@ -65,7 +65,7 @@
 </section>
 <div id="bar3d" aria-label="A VELŌ bar unwrapping, turning and snapping as you scroll" role="group"><div class="pin"><img class="still" src="img/broken.jpg" alt="" loading="lazy">
 <div class="styles" role="group" aria-label="Bar style"><button data-style="diamond" aria-pressed="true">Reserve</button><button data-style="square" aria-pressed="false">Classic</button></div>
-<div class="beat on"><h2>Slide it <em>open.</em></h2><p>Keep scrolling to unwrap the bar.</p></div>
+<div class="beat on"><h2>Peel it <em>open.</em></h2><p>Keep scrolling. Paper first, then the gold foil.</p></div>
 <div class="beat"><h2 id="b2h">Signed in <em>chocolate.</em></h2><p id="b2p">Our name, moulded into the heart of the bar.</p></div>
 <div class="beat"><h2>Then the <em>snap.</em></h2><p>Break it, share it, or keep it to yourself.</p><a class="btn" href="#/shop">Shop the bars →</a></div>
 </div></div>
@@ -79,7 +79,7 @@
 </div>
 </section>
 <section id="shop">
-<h2>Bestsellers</h2><p class="sub">Tap Add to look closer. Demo prices; nothing is charged.</p>
+<h2>Bestsellers</h2><p class="sub">Tap Add to look closer. Sample prices.</p>
 <div class="grid" id="products"></div>
 </section>
 <section id="make"><h2>Make it yours</h2><p class="sub">Our premium service: you choose, we show it to you in 3D.</p><div class="make">
@@ -106,15 +106,18 @@
 </div>
 <section id="view"></section>
 </main>
-<footer id="contact"><img src="img/monogram.png" alt="" style="width:44px;margin:0 auto 6px"><img src="img/wordmark.png" alt="VELŌ, bean-to-bar chocolate" style="width:150px;margin:0 auto 18px">VELŌ · A portfolio concept. No orders or payments are taken.<div class="links"><a href="#/shop">Shop</a><a href="#/collections">Collections</a><a href="#/create">Create</a><a href="#/gifting">Gifting</a><a href="#/story">Our Story</a><a href="#/journal">Journal</a><a href="#/contact">Contact</a></div><button class="cur" type="button"></button> <button id="replay" style="margin-top:14px">Replay intro</button></footer>
+<footer id="contact"><img src="img/monogram.png" alt="" style="width:44px;margin:0 auto 6px"><img src="img/wordmark.png" alt="VELŌ, bean-to-bar chocolate" style="width:150px;margin:0 auto 18px">VELŌ · Born from Ghanaian cocoa. This is a test shop, so nothing is delivered yet.<div class="fway"><a data-wa target="_blank" rel="noopener"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 40l3-9a16 16 0 1 1 6 6z"/><path d="M17 20h14M17 27h9"/></svg><span><small>WhatsApp</small><b data-ph></b></span></a><a data-tel><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8h7l3 9-5 4a24 24 0 0 0 10 10l4-5 9 3v7a4 4 0 0 1-4 4C20 40 8 28 8 12a4 4 0 0 1 4-4z"/></svg><span><small>Call us</small><b data-ph></b></span></a></div><div class="links"><a href="#/shop">Shop</a><a href="#/collections">Collections</a><a href="#/create">Create</a><a href="#/gifting">Gifting</a><a href="#/story">Our Story</a><a href="#/journal">Journal</a><a href="#/contact">Contact</a></div><button class="cur" type="button"></button> <button id="replay" style="margin-top:14px">Replay intro</button></footer>
 <dialog id="reveal" aria-labelledby="rvname"></dialog>
+<a class="wafab" data-wa target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 40l3-9a16 16 0 1 1 6 6z"/><path d="M17 20h14M17 27h9"/></svg></a>
 <div id="toast" role="status"></div>
 <dialog id="bag" aria-label="Your bag"><div class="line"><h3>Your bag</h3><button id="close">Close</button></div><div id="lines"></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="js/velo3d.js"></script>
+<script src="js/config.js"></script>
 <script src="js/catalog.js"></script>
 <script src="js/shop.js"></script>
+<script src="js/account.js"></script>
 <script src="js/motion.js"></script>
 </body>
 </html>
