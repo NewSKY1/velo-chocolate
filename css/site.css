@@ -364,9 +364,9 @@ body:has(.pg-admin)>header,body:has(.pg-admin)>footer,body:has(.pg-admin) .wafab
 
 /* themes: velo is the look above. light and dark change only the surfaces, never the chocolate */
 .thm{display:inline-flex;gap:2px;padding:4px;border:1px solid #f6f1ee44;border-radius:40px}.thm button,.wk .thm button{border:0;border-radius:30px;padding:6px 14px;min-height:34px;font-size:.84rem;font-weight:500;background:none;color:inherit}.thm button[aria-pressed=true],.wk .thm button[aria-pressed=true]{background:#f6f1ee;color:#1a1512}
-.mthm{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.92rem}.thpop{display:none;position:relative}.thpop .thm{position:absolute;right:0;top:calc(100% + 12px);background:#1a1512;color:#f6f1ee;box-shadow:0 14px 34px #0006}.thpop .thm[hidden]{display:none}
+.thpop{position:relative;margin-left:auto}.thpop #thbtn{min-width:36px;min-height:40px;justify-content:center}.thpop+.find{margin-left:0}.thpop .thm{position:absolute;right:0;top:calc(100% + 12px);background:#1a1512;color:#f6f1ee;box-shadow:0 14px 34px #0006}.thpop .thm[hidden]{display:none}
 .wk .panel .thm{border-color:var(--line);margin-top:8px}.wk .thmp{margin-top:14px}
-@media(min-width:900px){.mthm{display:none}.thpop{display:block}}
+@media(min-width:900px){.thpop{margin-left:0}}@media(max-width:899px){.thpop .thm{position:fixed;right:12px;top:74px}}@media(max-width:379px){header{gap:7px;padding:0 12px}header .logo{gap:6px;letter-spacing:.16em;font-size:1.15rem}header .logo img{height:32px}.wish span{margin-left:2px}#bagBtn{gap:4px}}
 /* light */
 [data-theme=light]{--cream:#fff;color-scheme:light}
 [data-theme=light] :is(header,header.scrolled,header.open,header:not(.scrolled):not(.open)),[data-theme=light] body.sub-page header{background:#fff!important;color:#1a1512;box-shadow:0 1px 0 #1a151214}
@@ -399,3 +399,5 @@ body:has(.pg-admin)>header,body:has(.pg-admin)>footer,body:has(.pg-admin) .wafab
 [data-theme=dark] :is(.col,.melt,.trio figcaption,.hero2,.make a){color:#f6f1ee}
 @media(min-width:900px) and (max-width:1199px){header{gap:10px}nav,header.open nav{gap:1.5vw}.pill{padding:9px 13px}}
 [data-theme=light] .wk .st:is(.placed,.out){background:#3a2b25;color:#f6f1ee}[data-theme=light] .wk .thm button[aria-pressed=true]{background:#3a2b25;color:#f6f1ee}.steps li{opacity:.68}.steps :is(.done,.now){opacity:1}
+header svg{flex:none}@media(max-width:339px){header{gap:3px;padding:0 8px}header .logo{letter-spacing:.08em;font-size:1rem}header .logo img{height:28px}.ic svg,.find svg{width:21px;height:21px}.thpop #thbtn,.find,.wish,#bagBtn{min-width:32px;padding:2px}}
+@media(min-width:900px) and (max-width:959px){header{gap:7px;padding:0 2%}nav,header.open nav{gap:1.2vw}.hteam{padding:9px 13px}}
