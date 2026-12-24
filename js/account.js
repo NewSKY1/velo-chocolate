@@ -17,6 +17,7 @@ async user(){const s=await lib(),{data:{session}}=await s.auth.getSession();if(!
 async signUp(name,email,password){const d=ok(await(await lib()).auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:home()}}));return d.session?'in':'confirm'},
 async signIn(email,password){ok(await(await lib()).auth.signInWithPassword({email,password}))},
 async oauth(provider){const s=await fetch(CFG.url+'/auth/v1/settings',{headers:{apikey:CFG.key}}).then(r=>r.json());if(!s.external?.[provider])throw Error((provider=='google'?'Google':'Apple')+' sign-in is not switched on yet. Please use your email.');ok(await(await lib()).auth.signInWithOAuth({provider,options:{redirectTo:home()}}))},
+async idToken(token,nonce){ok(await(await lib()).auth.signInWithIdToken({provider:'google',token,nonce}))},
 async forgot(email){ok(await(await lib()).auth.resetPasswordForEmail(email,{redirectTo:home()}))},
 async newPass(password){ok(await(await lib()).auth.updateUser({password}))},
 async signOut(){await(await lib()).auth.signOut({scope:'local'})},
@@ -63,14 +64,21 @@ const demoBar=()=>LIVE?'':'<p class="demo">This is a preview. Your account and o
 // ---- sign in, sign up
 let upMode=false;
 function signin(){V.innerHTML=`<div class="auth"><div class="authpic"><img src="img/p/rdark2.jpg" alt="" onerror="this.src='img/p/rdark.jpg'"></div><div><h1>${upMode?'Create your account':'Sign in'}</h1><p class="sub">${upMode?'Track your orders, save your address and check out faster.':'Welcome back.'}</p>${demoBar()}
-<div class="oa"><button type="button" data-oa="google">Continue with Google</button><button type="button" data-oa="apple">Continue with Apple</button></div><p class="or"><span>or use your email</span></p>
+<div class="oa"><button type="button" data-oa="google">Continue with Google</button>${CFG.apple?'<button type="button" data-oa="apple">Continue with Apple</button>':''}</div><p class="or"><span>or use your email</span></p>
 <form id="sf">${upMode?field('Full name','<input name="name" required maxlength="80" autocomplete="name">'):''}${field('Email','<input name="email" type="email" required autocomplete="email">')}${field('Password',`<input name="pw" type="password" required minlength="8" autocomplete="${upMode?'new-password':'current-password'}">`)}${upMode?'<p class="note">At least 8 characters.</p>':''}<button class="solid">${upMode?'Create account':'Sign in'}</button><p id="smsg" role="status"></p></form>
 <p class="swap">${upMode?'Already have an account?':'New to VELŌ?'} <button type="button" id="swap">${upMode?'Sign in':'Create an account'}</button>${upMode?'':' <button type="button" id="forgot">Forgot password?</button>'}</p></div></div>`;
 const f=$('sf'),msg=t=>$('smsg').textContent=t,go=async()=>{upMode=false;await whoami();const h=after||'#/account';after=null;if(location.hash==h)route();else location.hash=h};
 $('swap').onclick=()=>{upMode=!upMode;signin();V.querySelector('h1').focus?.()};
 V.querySelectorAll('[data-oa]').forEach(b=>b.onclick=async()=>{busy(b,1);if(after)save('veloafter',after);try{if(await DB.oauth(b.dataset.oa)=='in')return go()}catch(e){msg(say(e))}busy(b,0)});
+if(LIVE&&CFG.googleId&&(CFG.googleDirect||location.search.includes('gis')))directGoogle(go,msg);
 if($('forgot'))$('forgot').onclick=async()=>{const e=f.elements.email;if(!e.reportValidity())return;try{await DB.forgot(e.value);msg('If that email has an account, a reset link is on its way.')}catch(x){msg(say(x))}};
 f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('.solid'),v=f.elements;busy(b,1);try{if(upMode){if(await DB.signUp(v.name.value.trim(),v.email.value.trim(),v.pw.value)=='confirm'){f.innerHTML=`<p class="okbox"><b>Check your email.</b><br>We sent a link to ${esc(v.email.value)}. Open it to finish, then sign in.</p>`;upMode=false;return}}else await DB.signIn(v.email.value.trim(),v.pw.value);await go()}catch(x){msg(say(x));busy(b,0)}}}
+// Google's own button, so its page names this site. If it cannot load, the plain button above stays and still works
+let gsi;const gsiLib=()=>gsi||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{gsi=null;no()};document.head.append(s)});
+async function directGoogle(go,msg){const old=V.querySelector('[data-oa=google]');try{await gsiLib();const raw=crypto.randomUUID()+crypto.randomUUID(),hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)))].map(b=>b.toString(16).padStart(2,'0')).join('');if(!old.isConnected)return;
+google.accounts.id.initialize({client_id:CFG.googleId,nonce:hash,ux_mode:'popup',callback:async r=>{msg('Signing you in…');try{await Real.idToken(r.credential,raw);await go()}catch(e){msg(say(e))}}});
+const box=document.createElement('div');box.className='gbtn';old.after(box);google.accounts.id.renderButton(box,{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',logo_alignment:'center',width:Math.min(400,Math.round(old.getBoundingClientRect().width))});
+for(let i=0;i<20&&!box.querySelector('iframe');i++)await new Promise(k=>setTimeout(k,150));if(box.querySelector('iframe'))old.hidden=true;else box.remove()}catch(e){}}
 function newpass(){V.innerHTML=`<div class="auth one"><div><h1>Choose a new password</h1><form id="np">${field('New password','<input name="pw" type="password" required minlength="8" autocomplete="new-password">')}<button class="solid">Save password</button><p id="smsg" role="status"></p></form></div></div>`;$('np').onsubmit=async e=>{e.preventDefault();try{await DB.newPass(e.target.elements.pw.value);await whoami();toast('Your password is changed.');location.hash='#/account'}catch(x){$('smsg').textContent=say(x)}}}
 // ---- order cards
 const pill=o=>`<span class="st ${o.status}">${o.status=='ready'?(o.ship=='pickup'?'Ready to collect':'Waiting for a rider'):STAT[o.status]}</span>`;
