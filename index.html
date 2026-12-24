@@ -7,7 +7,7 @@
 <meta name="description" content="VELŌ is a premium chocolate shop concept inspired by Ghana's cocoa heritage.">
 <meta property="og:title" content="VELŌ Chocolate">
 <meta property="og:description" content="Make every moment melt.">
-<meta property="og:image" content="https://newsky1.github.io/velo-chocolate/img/herotone.jpg">
+<meta property="og:image" content="https://newsky1.github.io/velo-chocolate/img/hero-velo.jpg">
 <meta name="theme-color" content="#1a1512">
 <link rel="icon" type="image/png" href="img/icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5/400.css">
@@ -230,6 +230,7 @@ section{padding-top:56px;padding-bottom:56px}
 @media(min-width:900px){.beat{left:8%;right:auto;bottom:auto;top:50%;transform:translateY(-50%);text-align:left;width:34%}.beat h2{font-size:3.6rem}.beat p{margin:0}.pin:after{display:none}}
 @media(prefers-reduced-motion:reduce){#bar3d{height:100vh}}
 #bar3d.flat{height:auto}#bar3d.flat .pin{position:relative;height:80vh}
+#heroImg{object-position:95% 50%}@media(min-width:900px){#heroImg{object-position:50% 50%}}.feat{z-index:1}.feat a{color:inherit;text-decoration:none}.feat a:hover{text-decoration:underline}
 </style>
 </head>
 <body class="intro">
@@ -257,7 +258,7 @@ section{padding-top:56px;padding-bottom:56px}
 <div class="hero">
 <div class="slide on one">
 <div class="stage">
-<img id="heroImg" src="img/herotone.jpg" alt="Stack of filled chocolate bars topped with a fig, with pistachios">
+<img id="heroImg" src="img/hero-velo.jpg" alt="VELŌ dark chocolate bar standing between cocoa pods, with pistachios on the table">
 <div class="copy">
 <div class="eyebrow">Bean to bar</div>
 <h1>Unexpected <em>Pairings.</em></h1>
@@ -265,17 +266,9 @@ section{padding-top:56px;padding-bottom:56px}
 <div class="row"><a class="btn light" href="#/shop">Explore Flavors →</a><a class="btn gold" href="#/story">Our Story</a></div>
 <p class="ship"><svg class="truck" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h26v22H4zM30 20h8l6 7v7H30"/><circle cx="12" cy="36" r="3"/><circle cx="36" cy="36" r="3"/></svg>Free shipping on orders $75+</p>
 </div>
-<div class="feat"><i>Featured Flavor</i>Fig, Pistachio<br>&amp; Sea Salt</div>
+<div class="feat"><i>Featured Bar</i><a href="#/product/dark">VELŌ Dark<br>50 g · $4.80</a></div>
 </div>
 </div>
-<div class="slide two" inert>
-<div class="stage2">
-<img src="img/passion.jpg" alt="VELŌ dark chocolate bar between cocoa pods, beans and vanilla">
-<p>From Bean to Luxury, With<em>Passion</em></p>
-<a class="btn light" href="#/shop">Shop Chocolate →</a>
-</div>
-</div>
-<div class="dots"><button aria-label="Show Unexpected Pairings" aria-current="true"></button><button aria-label="Show Passion"></button><button id="pause" aria-label="Pause slideshow">❚❚</button></div>
 </div>
 <div class="strip">
 <div><small>(01)</small><h2>Crafted in Small Batches</h2><p>Every bar is a work of art.</p><svg class="" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 26h32c0 10-7 15-16 15S8 36 8 26zM22 24 36 7l5 4-14 15"/></svg></div>
@@ -288,7 +281,7 @@ section{padding-top:56px;padding-bottom:56px}
 </section>
 <div id="bar3d" aria-label="A VELŌ bar unwrapping, turning and snapping as you scroll" role="group"><div class="pin"><img class="still" src="img/broken.jpg" alt="" loading="lazy">
 <div class="beat on"><h2>Slide it <em>open.</em></h2><p>Keep scrolling to unwrap the bar.</p></div>
-<div class="beat"><h2>Every square, <em>signed.</em></h2><p>The VELŌ symbol, moulded into each piece.</p></div>
+<div class="beat"><h2>Signed in <em>chocolate.</em></h2><p>Our name, moulded into the heart of the bar.</p></div>
 <div class="beat"><h2>Then the <em>snap.</em></h2><p>Break it, share it, or keep it to yourself.</p><a class="btn" href="#/shop">Shop the bars →</a></div>
 </div></div>
 <section id="collections">
@@ -434,11 +427,6 @@ let openAt=0;M.addEventListener('click',()=>openAt=scrollY);addEventListener('sc
 matchMedia('(min-width:900px)').addEventListener('change',shut);
 H.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{H.classList.remove('open');M.setAttribute('aria-expanded',false)});
 const paint=()=>{H.classList.toggle('scrolled',scrollY>30);mark()};addEventListener('scroll',paint,{passive:true});paint();
-const S=[...document.querySelectorAll('.slide')],D=[...document.querySelectorAll('.dots button:not(#pause)')];let paused=false;let cur=0,timer;
-function show(n){cur=n;S.forEach((s,i)=>{s.classList.toggle('on',i==n);s.inert=i!=n});D.forEach((d,i)=>d.setAttribute('aria-current',i==n))}
-function play(){clearInterval(timer);if(!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>show(1-cur),6000)}
-D.forEach((d,i)=>d.onclick=()=>{show(i);play()});play();
-$('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶':'❚❚';e.target.setAttribute('aria-label',paused?'Play slideshow':'Pause slideshow');play()};
 if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
 gsap.registerPlugin(ScrollTrigger);
 gsap.from('#heroImg',{scale:1.15,duration:2.4,ease:'power2.out'});
@@ -453,10 +441,10 @@ function pourUp(){const c=CV.getContext('2d'),W=CV.width=innerWidth,H=CV.height=
 (function step(now){const k=Math.min(1,(now-t0)/800),top=H*(1.12-1.3*k*k*(3-2*k));c.clearRect(0,0,W,H);
 for(const [amp,off,col] of [[26,0,'#6a3d26'],[18,30,'#3b2015']]){c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+12;x+=12)c.lineTo(x,top+off+Math.sin(x/70+now/170+off)*amp+Math.sin(x/31-now/230)*amp*.4);c.lineTo(W,H);const g=c.createLinearGradient(0,top,W*.4,top+H*.7);g.addColorStop(0,col);g.addColorStop(.18,'#8a5234');g.addColorStop(.3,col);g.addColorStop(1,'#1d0f09');c.fillStyle=off?g:col;c.fill()}
 if(k<1)raf=requestAnimationFrame(step)})(t0)}
-function endIntro(){timers.forEach(clearTimeout);cancelAnimationFrame(raf);IN.classList.add('out');document.body.classList.remove('intro');behind(false);window.gsap&&gsap.globalTimeline.resume();show(0);play();timers=[setTimeout(()=>IN.hidden=true,750)]}
+function endIntro(){timers.forEach(clearTimeout);cancelAnimationFrame(raf);IN.classList.add('out');document.body.classList.remove('intro');behind(false);window.gsap&&gsap.globalTimeline.resume();timers=[setTimeout(()=>IN.hidden=true,750)]}
 const behind=on=>document.querySelectorAll('header,main,footer,.skip').forEach(x=>x.inert=on);
 function runIntro(){timers.forEach(clearTimeout);IN.hidden=false;IN.classList.remove('out');document.body.classList.add('intro');behind(true);$('skip').focus({preventScroll:true});CV.style.opacity=0;SC.forEach(x=>x.classList.remove('on'));
-const br=IN.querySelector('.brand');br.style.opacity=1;br.replaceWith(br.cloneNode(true));window.gsap&&gsap.globalTimeline.pause();clearInterval(timer);
+const br=IN.querySelector('.brand');br.style.opacity=1;br.replaceWith(br.cloneNode(true));window.gsap&&gsap.globalTimeline.pause();
 const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
 at(1700,()=>{IN.querySelector('.brand').style.opacity=0;SC[0].classList.add('on')});at(2500,()=>SC[1].classList.add('on'));at(3200,pourUp);at(4000,()=>SC[2].classList.add('on'));at(5300,endIntro)}
 $('skip').onclick=endIntro;$('replay').onclick=runIntro;IN.hidden=true;
@@ -472,7 +460,7 @@ new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)&&!started){start
 async function start(){
 const T=await import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js');
 const R=new T.WebGLRenderer({antialias:true,alpha:true});
-R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.28;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;
 pin.prepend(R.domElement);R.domElement.setAttribute('aria-hidden','true');
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.1,100);
 // studio: warm softboxes reflected in the chocolate
@@ -480,40 +468,58 @@ const room=new T.Scene();room.background=new T.Color(0x0c0806);
 const lamp=(x,y,z,w,h,c,k)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);room.add(m)};
 lamp(-9,5,2.5,1.8,9,0xffe2bd,9);lamp(9,1,1.5,1.4,10,0xffd0a0,8);lamp(0,9,1,9,1.6,0xfff0dc,6);lamp(2,-8,4,8,2,0x8a5a3a,1.4);lamp(-3,3,9,1.2,5,0xffe8cc,1.6);
 const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(room,.03).texture;
-const key=new T.DirectionalLight(0xffe0c0,2.5);key.position.set(-7,6,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:25});key.shadow.bias=-.0006;key.shadow.normalBias=.02;scene.add(key);
+const key=new T.DirectionalLight(0xffe0c0,2.5);key.position.set(-7,6,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:25});key.shadow.bias=-.0006;key.shadow.normalBias=.02;key.shadow.intensity=.72;scene.add(key);const fill=new T.DirectionalLight(0xffd9b0,.75);fill.position.set(6,2,7);scene.add(fill);
 // fine surface grain so nothing looks like plastic
 const noiseTex=(n,rough)=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),d=x.createImageData(n,n);for(let i=0;i<n*n;i++){const v=128+(Math.random()-.5)*rough;d.data.set([v,v,v,255],i*4)}x.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
 const grain=noiseTex(256,120);
-const choc=new T.MeshPhysicalMaterial({color:0x341609,roughness:.42,clearcoat:.22,clearcoatRoughness:.28,bumpMap:grain,bumpScale:.08,envMapIntensity:.8,specularIntensity:.7});
+const choc=new T.MeshPhysicalMaterial({color:0x361709,roughness:.38,clearcoat:.35,clearcoatRoughness:.25,bumpMap:grain,bumpScale:.08,envMapIntensity:.8,specularIntensity:.7});
 const inside=new T.MeshStandardMaterial({color:0x43210f,roughness:.95,bumpMap:grain,bumpScale:3,envMapIntensity:.5});
-// one moulded square: sloped edges with the symbol raised on top
-const W=1.06,H=1.36,B=.24,COL=3,ROW=4;
-const sq=(w,h,r)=>{const s=new T.Shape(),x=w/2,y=h/2;s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);return s};
-const tileG=new T.ExtrudeGeometry(sq(W-.34,H-.34,.05),{depth:.05,bevelEnabled:true,bevelSize:.14,bevelThickness:.17,bevelSegments:6,curveSegments:5});tileG.translate(0,0,B/2+.0);
-const polys=LOGO.split('M').filter(Boolean).map(q=>q.replace('Z','').split('L').map(a=>{const[x,y]=a.trim().split(' ').map(Number);return new T.Vector2((x-488)/1552*.74,(776-y)/1552*.74)}));
+// the diamond bar: same tile layout as the photographed VELO bar
+const BW=2.76,BH=5.44,B=.2,u=BW/6,k=BH/1620,mirror=q=>q.map(([x,y])=>[x,1620-y]).reverse();
+const upper=[[[0,0],[2,0],[1,130]],[[2,0],[4,0],[3,130]],[[4,0],[6,0],[5,130]],
+[[2,0],[3,130],[3,240],[2,380],[1,240],[1,130]],[[4,0],[5,130],[5,240],[4,380],[3,240],[3,130]],
+[[0,0],[1,130],[1,240],[0,380]],[[6,0],[6,380],[5,240],[5,130]],
+[[1,240],[2,380],[1,520],[0,380]],[[3,240],[4,380],[3,520],[2,380]],[[5,240],[6,380],[5,520],[4,380]],
+[[0,380],[1,520],[0,660]],[[6,380],[6,660],[5,520]],[[2,380],[3,520],[1,810],[1,520]],[[4,380],[5,520],[5,810],[3,520]]];
+const heart=[[3,520],[5,810],[3,1100],[1,810]];
+const cells=[...upper,...upper.map(mirror),[[0,660],[1,520],[1,810],[1,1100],[0,960]],[[6,660],[6,960],[5,1100],[5,810],[5,520]],heart];
+const outer=(a,b)=>[0,1].some(n=>{const L=n?BH/2:BW/2;return Math.abs(Math.abs(a[n])-L)<1e-4&&Math.abs(a[n]-b[n])<1e-4});
+const inset=(q,d)=>q.map((_,i)=>{const n=q.length,a=q[(i+n-1)%n],b=q[i],c=q[(i+1)%n],e=(p,r)=>{const x=r[0]-p[0],y=r[1]-p[1],l=Math.hypot(x,y);return[-y/l,x/l]},m=e(a,b),o=e(b,c),t=1+m[0]*o[0]+m[1]*o[1];return[b[0]+(m[0]+o[0])/t*d,b[1]+(m[1]+o[1])/t*d]});
+const geo=t=>{const g=new T.BufferGeometry(),f=t.flat();g.setAttribute('position',new T.Float32BufferAttribute(f,3));const uv=[];for(let i=0;i<f.length;i+=3)uv.push((f[i]+f[i+2])*.8,(f[i+1]+f[i+2])*.8);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g};
+const face=(t,q,z,up)=>T.ShapeUtils.triangulateShape(q.map(p=>new T.Vector2(...p)),[]).forEach(f=>{const v=(up?f:[f[0],f[2],f[1]]).map(n=>[...q[n],z]);t.push(...v.flat())});
+const wall=(t,a,za,b,zb)=>a.forEach((p,i)=>{const n=(i+1)%a.length;t.push(...p,za,...a[n],za,...b[n],zb,...p,za,...b[n],zb,...b[i],zb)});
+// neighbours share one ragged line along each groove, so the pieces fit back together
+const rag=(a,b,z)=>{const fl=a[0]>b[0]+1e-6||(Math.abs(a[0]-b[0])<1e-6&&a[1]>b[1]),[p,q]=fl?[b,a]:[a,b],x=q[0]-p[0],y=q[1]-p[1],l=Math.hypot(x,y),h=p[0]*7.3+p[1]*3.1+q[0]*1.7,o=[];for(let i=0;i<9;i++){const t=i/9,m=Math.sin(Math.PI*t),d=outer(a,b)?0:m*(.03*Math.sin(t*9+h)+.016*Math.sin(t*23+h*2+z*8)+.008*Math.sin(t*47+z*19+h));o.push([p[0]+x*t-y/l*d,p[1]+y*t+x/l*d])}if(fl){o.push([...q]);o.shift();o.reverse()}return o};
+const bar=new T.Group(),bits=[];
+cells.forEach((cell,ci)=>{
+let q=cell.map(([x,y])=>[(x-3)*u,(810-y)*k]);if(T.ShapeUtils.area(q.map(p=>new T.Vector2(...p)))<0)q.reverse();
+const mid=cell===heart,cx=q.reduce((a,p)=>a+p[0],0)/q.length,cy=q.reduce((a,p)=>a+p[1],0)/q.length,C=[],I=[];
+let ar=T.ShapeUtils.area(q.map(p=>new T.Vector2(...p))),pe=q.reduce((a,p,i)=>{const n=q[(i+1)%q.length];return a+Math.hypot(p[0]-n[0],p[1]-n[1])},0),rad=2*ar/pe;
+const zs=[-B/2,-B/6,B/6,B/2],rings=zs.map(z=>q.map((p,i)=>rag(p,q[(i+1)%q.length],z)));
+face(C,rings[3].flat(),B/2,true);face(C,rings[0].flat(),-B/2,false);
+for(let z=0;z<3;z++)q.forEach((p,i)=>{const n=(i+1)%q.length,t=outer(p,q[n])?C:I,a=[...rings[z][i],rings[z][n][0]],b=[...rings[z+1][i],rings[z+1][n][0]];for(let e=0;e<9;e++)t.push(...a[e],zs[z],...a[e+1],zs[z],...b[e+1],zs[z+1],...a[e],zs[z],...b[e+1],zs[z+1],...b[e],zs[z+1])});
+const h=mid?[[.03,0],[.062,.09],[.09,.105]]:[[.03,0],[Math.min(.055,rad*.35),.08],[Math.min(.16,rad*.72),.17]],L=h.map(([d])=>inset(q,d));
+wall(C,L[0],B/2,L[1],B/2+h[1][1]);wall(C,L[1],B/2+h[1][1],L[2],B/2+h[2][1]);face(C,L[2],B/2+h[2][1],true);
+const piece=new T.Group();for(const[t,m]of[[C,choc],[I,inside]]){const g=geo(t);g.translate(-cx,-cy,0);const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;piece.add(o)}
+if(mid){const S=[],sh=a=>S.push(new T.Shape(a.map(p=>new T.Vector2(...p))));
+sh([[-.66,.17],[-.6,.17],[-.505,-.09],[-.41,.17],[-.35,.17],[-.475,-.17],[-.535,-.17]]);
+sh([[-.27,-.17],[-.05,-.17],[-.05,-.12],[-.215,-.12],[-.215,-.022],[-.07,-.022],[-.07,.026],[-.215,.026],[-.215,.12],[-.05,.12],[-.05,.17],[-.27,.17]]);
+sh([[.05,-.17],[.255,-.17],[.255,-.12],[.105,-.12],[.105,.17],[.05,.17]]);
+const o=new T.Shape();o.absellipse(.485,0,.178,.178,0,Math.PI*2);const hole=new T.Path();hole.absellipse(.485,0,.122,.122,0,Math.PI*2,true);o.holes=[hole];S.push(o);sh([[.375,.235],[.595,.235],[.595,.275],[.375,.275]]);
+const g=new T.ExtrudeGeometry(S,{depth:.035,bevelEnabled:true,bevelSize:.012,bevelThickness:.02,bevelSegments:2,curveSegments:28});g.scale(.92,.92,1);g.translate(0,0,B/2+.105);const w=new T.Mesh(g,choc);w.castShadow=w.receiveShadow=true;piece.add(w)}
+piece.position.set(cx,cy,0);const hs=Math.sin(ci*12.9+4)*43758.5,rn=n=>((hs*n)%1+1)%1-.5;
+bits.push({piece,mid,X:cx,Y:cy,up:cy>.05?1:-1,rx:rn(1.7)*1.5,ry:rn(2.3)*1.6,rz:rn(3.1)*1.1,dz:rn(4.7)*1.7-.5});bar.add(piece)});
+// the symbol on the back
+const polys=LOGO.split('M').filter(Boolean).map(q=>q.replace('Z','').split('L').map(a=>{const[x,y]=a.trim().split(' ').map(Number);return new T.Vector2((x-488)/1552*2.3,(776-y)/1552*2.3)})).filter(q=>Math.abs(T.ShapeUtils.area(q))>.02);
 const area=q=>Math.abs(T.ShapeUtils.area(q)),inPoly=(pt,q)=>{let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++)if((q[i].y>pt.y)!=(q[j].y>pt.y)&&pt.x<(q[j].x-q[i].x)*(pt.y-q[i].y)/(q[j].y-q[i].y)+q[i].x)c=!c;return c};
 const depthOf=q=>polys.filter(o=>o!==q&&area(o)>area(q)&&inPoly(q[0],o)).length;
 const solids=polys.filter(q=>depthOf(q)%2==0).map(q=>{const s=new T.Shape(q);s.holes=polys.filter(o=>o!==q&&depthOf(o)==depthOf(q)+1&&inPoly(o[0],q)).map(o=>new T.Path(o));return s});
-const markG=new T.ExtrudeGeometry(solids,{depth:.018,bevelEnabled:true,bevelSize:.008,bevelThickness:.014,bevelSegments:2});markG.translate(0,0,B/2+.05+.17+.0);
-// broken edges: neighbours share the same jagged line, so they fit back together
-const jag=(k,a,z)=>.034*Math.sin(a*5+k*2.1)+.018*Math.sin(a*13+z*7+k)+.01*Math.sin(a*23+z*17+k*5);
-const bar=new T.Group(),bits=[];
-for(let r=0;r<ROW;r++)for(let c=0;c<COL;c++){
-const g=new T.BoxGeometry(W,H,B,14,18,5),p=g.attributes.position,X=(c-(COL-1)/2)*W,Y=((ROW-1)/2-r)*H;
-for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),fx=Math.abs(x)/(W/2),fy=Math.abs(y)/(H/2);let nx=x,ny=y;
-if(fx>.99&&!(x<0&&c==0)&&!(x>0&&c==COL-1))nx+=jag(c+(x>0?1:0),Y+y,z)*(1-fy**8);
-if(fy>.99&&!(y>0&&r==0)&&!(y<0&&r==ROW-1))ny+=jag(9+r+(y<0?1:0),X+x,z)*(1-fx**8);p.setXYZ(i,nx,ny,z)}
-g.computeVertexNormals();
-const e=(o)=>o?choc:inside,piece=new T.Group();
-for(const m of [new T.Mesh(g,[e(c==COL-1),e(c==0),e(r==0),e(r==ROW-1),choc,choc]),new T.Mesh(tileG,choc),new T.Mesh(markG,choc)]){m.castShadow=m.receiveShadow=true;piece.add(m)}
-{const m=new T.Mesh(markG,choc);m.rotation.y=Math.PI;m.position.z=.21;piece.add(m)}
-piece.position.set(X,Y,0);const h=Math.sin(r*12.9+c*78.2)*43758.5,u=n=>((h*n)%1+1)%1-.5;
-bits.push({piece,X,Y,r,c,rx:u(1.7)*1.1,ry:u(2.3)*1.2,rz:u(3.1)*.7,dz:u(4.7)*1.6});bar.add(piece)}
+const back=new T.Mesh(new T.ExtrudeGeometry(solids,{depth:.03,bevelEnabled:true,bevelSize:.012,bevelThickness:.02,bevelSegments:2}),choc);back.rotation.y=Math.PI;back.position.z=-B/2;back.castShadow=back.receiveShadow=true;bar.add(back);
 // crumbs
 const cg=new T.IcosahedronGeometry(1,1);{const p=cg.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.35*Math.sin(x*5+y*7+z*3);p.setXYZ(i,x*k,y*k*.7,z*k)}cg.computeVertexNormals()}
 const N=70,crumbs=new T.InstancedMesh(cg,inside,N),cd=[...Array(N)].map((_,i)=>({a:Math.random()*6.28,d:.6+Math.random()*3.4,y:(Math.random()-.5)*4.6,z:(Math.random()-.3)*3,s:.018+Math.random()**3*.09,r:Math.random()*6}));crumbs.frustumCulled=false;bar.add(crumbs);
 // sleeve, printed in gold
-const SW=COL*W+.16,SH=ROW*H+.12,print=(metal)=>{const c=document.createElement('canvas');c.width=640;c.height=Math.round(640*SH/SW);const x=c.getContext('2d'),w=c.width,h=c.height;
+const SW=BW+.16,SH=BH+.12,print=(metal)=>{const c=document.createElement('canvas');c.width=640;c.height=Math.round(640*SH/SW);const x=c.getContext('2d'),w=c.width,h=c.height;
 x.fillStyle=metal?'#000':'#160d09';x.fillRect(0,0,w,h);const g=x.createLinearGradient(0,0,w,h);['#a27c3c','#f3dca0','#c49a52','#ecd08e'].forEach((q,i)=>g.addColorStop(i/3,q));x.fillStyle=x.strokeStyle=metal?'#fff':g;
 x.lineWidth=4;x.strokeRect(30,30,w-60,h-60);x.lineWidth=1.5;x.strokeRect(42,42,w-84,h-84);
 x.save();x.translate(w/2,h*.40);const k=h*.36/1552;x.scale(k,k);x.translate(-488,-776);x.fill(new Path2D(LOGO),'evenodd');x.restore();
@@ -529,8 +535,10 @@ function pose(p,t){const open=ss(.08,.34,p),turn=ss(.3,.66,p),snap=ss(.66,.76,p)
 sleeve.position.y=open*9.5;sleeve.visible=open<.999;
 all.rotation.set(-.16+.1*turn-.2*fly+Math.sin(t*.5)*.015,-.62+open*.3+turn*(Math.PI*2-.12)+Math.sin(t*.4)*.03,.1-.06*open+.12*fly);
 all.scale.setScalar(wide?1:1-.13*fly);
-bits.forEach(b=>{const up=b.r<2?1:-1,d=snap*.16+fly*.12;b.piece.position.set(b.X*(1+fly*(wide?.5:.22))+up*snap*.1,b.Y*(1+fly*.1)+up*d*.7,b.dz*fly);
-b.piece.rotation.set(b.rx*fly,b.ry*fly,b.rz*fly+up*snap*.06*(1-fly))});
+back.visible=snap<.01;
+bits.forEach(b=>{const d=snap*.13+fly*.2;if(b.mid){b.piece.position.set(0,-snap*.13*(1-fly),fly*1.5);b.piece.rotation.set(.12*fly,.3*fly,-.08*fly);return}
+b.piece.position.set(b.X*(1+fly*(wide?.75:.42)),b.Y*(1+fly*.16)+b.up*d,b.dz*fly);
+b.piece.rotation.set(b.rx*fly,b.ry*fly,b.rz*fly+b.up*snap*.05*(1-fly))});
 crumbs.visible=snap>.01;if(crumbs.visible){cd.forEach((c,i)=>{const k=snap*.35+fly*.65;E.set(c.r+k*3,c.r*2+k*2,0);M4.compose(V3(Math.cos(c.a)*c.d*k,c.y*(.3+.8*k)-k*k*.5,Math.sin(c.a)*c.d*k*.7+.1),Q.setFromEuler(E),V3(c.s,c.s,c.s).multiplyScalar(Math.min(1,snap*2)));crumbs.setMatrixAt(i,M4)});crumbs.instanceMatrix.needsUpdate=true}
 const i=p<.3?0:p<.7?1:2;beats.forEach((b,j)=>{b.classList.toggle('on',i==j);b.inert=i!=j})}
 function size(){const w=pin.clientWidth,h=pin.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;wide=w>=900;
