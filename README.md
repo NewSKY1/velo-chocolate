@@ -30,7 +30,8 @@ This is a portfolio project. No orders or payments are taken.
 | `js/catalog.js` | Products, prices, pairings and Journal articles. Edit this to change the shop |
 | `js/config.js` | Phone number, database address and the test shop switch |
 | `js/shop.js` | Bag, cards, product pages and builders |
-| `js/account.js` | Sign in, checkout, order tracking and the four role pages |
+| `js/account.js` | Sign in, customer account, checkout and order tracking |
+| `js/admin.js` | The separate workspace for admin, sellers and riders |
 | `js/motion.js` | Opening, hero, drips, story and the scrolling 3D bar |
 | `js/velo3d.js`, `js/velomesh.js` | The live 3D bar you can turn and design |
 | `img/seq/` | The frames of the unwrapping animation |
