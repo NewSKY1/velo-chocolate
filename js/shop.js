@@ -65,7 +65,7 @@ if(b=t('[data-more]'))add(b.dataset.more);if(b=t('[data-less]')){const i=b.datas
 if(t('#lines a'))$('bag').close();
 if(b=t('[data-w]')){const k=b.dataset.w;wish=wish.includes(k)?wish.filter(x=>x!=k):[...wish,k];save('velowish',wish);paintHearts();if(location.hash=='#/wishlist')wishlist()}});
 $('bagBtn').onclick=()=>$('bag').showModal();$('close').onclick=()=>$('bag').close();
-$('news').onsubmit=e=>{e.preventDefault();$('thanks').textContent='Thanks. This is a demo, so nothing was saved.';e.target.reset()};
+$('news').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');busy(b,1);try{await DB.join(f.elements[0].value);$('thanks').textContent=LIVE?'Thank you. You are on the list.':'Preview only, so nothing was saved.';f.reset()}catch(x){$('thanks').textContent=say(x)}busy(b,0)};
 let wish=read('velowish',[]).filter(by);
 function paintHearts(){document.querySelectorAll('.heart').forEach(b=>{const on=wish.includes(b.dataset.w);b.textContent=on?'♥':'♡';b.setAttribute('aria-pressed',on)});$('wcount').textContent=wish.length}
 function wishlist(){const L=P.filter(p=>wish.includes(p.k));V.innerHTML=`<h1>Wishlist</h1><p class="sub">${L.length?'Saved on this device.':'Nothing saved yet. Tap a heart to keep a bar here.'}</p><div class="grid">${L.map(card).join('')}</div>${L.length?'':'<a class="btn" href="#/shop">Browse chocolate →</a>'}`;dress()}
@@ -143,8 +143,33 @@ function journal(){V.innerHTML=`<h1>Journal</h1><p class="sub">Short reads on co
 function article(k){const a=J[k];if(!a)return journal();const ks=Object.keys(J),n=ks[(ks.indexOf(k)+1)%ks.length],p=by(a.shop);
 V.innerHTML=`<article class="article"><a class="back" href="#/journal">← All articles</a><h1>${a.t}</h1><img src="img/${a.img}.jpg" alt="">${a.b.map(([h,t])=>(h?`<h2>${h}</h2>`:'')+`<p>${t}</p>`).join('')}<div class="more"><a class="btn solid" href="#/product/${a.shop}">See ${p.n}</a><a class="btn" href="#/article/${n}">Next: ${J[n].t} →</a></div></article>`}
 
+// ---- delivery, refunds and privacy. These must match what the shop really does
+const POLICY={
+delivery:['Delivery','How your chocolate reaches you.',[
+['Where and how much','We deliver in Ghana. Delivery is <span data-usd="5"></span>, and free when your chocolate comes to <span data-usd="75" data-whole></span> or more after any discount. Collecting your order is free.'],
+['When it comes','We contact you by phone or WhatsApp to agree the day. Please give a number that reaches you.'],
+['Follow it','Sign in and open your order to see each step, from preparing to the rider on the way.'],
+['Your PIN','Every order has a four-digit PIN on its page. Give it to the rider only when the chocolate is in your hands. For a pickup, show it when you collect.'],
+['If nobody is there','The rider will call you. If we cannot reach you, we keep the order and contact you to agree another time.'],
+['Keep it cool','Chocolate melts in the heat. Please put it somewhere cool and dry, out of the sun, as soon as it arrives.']]],
+refunds:['Refunds and cancelling','If something is wrong, we put it right.',[
+['Cancel an order','You can cancel an unpaid order from its page until we start preparing it. If you have paid, message us before we start and we will cancel it and refund you in full.'],
+['Damaged, wrong or missing','Send us a photo on WhatsApp with your order code, on the day it arrives if you can. We will replace it or refund you. You choose.'],
+['If we run out','We tell you straight away. If you have paid and do not want something else, we refund you within seven days.'],
+['Changed your mind','Chocolate is food, so we cannot take it back once it is delivered or collected. The same goes for bars and boxes made to your own recipe.'],
+['How refunds are paid','Paystack payments go back to the card or Mobile Money wallet you used. Your bank or network may take a few days to show it. Cash orders are refunded by Mobile Money or cash.'],
+['Your rights','Nothing here takes away rights you have under the laws of Ghana.']]],
+privacy:['Privacy','What we keep about you, and why.',[
+['What we keep','Your name, email, phone, delivery address, orders and notes to us. If you join the newsletter, we keep your email for that too. If you use Google sign-in, Google gives us your name, email and profile picture link.'],
+['Why','To make and deliver your orders, contact you about them, keep your account working, and send news only if you joined.'],
+['Who sees it','Our team sees your orders, with your name, phone and address, so we can prepare and deliver them. A rider sees your name, phone and address only after taking your delivery, and for up to a day after it ends. We do not sell your details.'],
+['Companies that help us','Supabase stores accounts and orders. Paystack takes payments, and we never see your card or wallet details. Google is used if you sign in with it. WhatsApp is used if you message us. GitHub hosts this website. Some of them keep data outside Ghana.'],
+['On your device','Your browser remembers your bag, wishlist, theme, currency and sign-in. We do not use advertising or tracking cookies.'],
+['How long','We keep your account until you ask us to close it. We may need to keep order records longer for our accounts and the law.'],
+['Your choices','You can change your details in My account. Message us to see what we hold, correct it, delete it, or leave the newsletter. If you are not happy with our answer, you can complain to the Data Protection Commission of Ghana.']]]};
+function policy(k){const[t,s,L]=POLICY[k];V.innerHTML=`<div class="policy"><h1>${t}</h1><p class="sub">${s}</p>${CFG.test?'<p class="okbox"><b>This is a test shop.</b><br>Nothing is delivered yet. '+(k=='privacy'?'But this page already applies to any account you make.':'This page is a draft for when we open.')+'</p>':''}${L.map(([h,x])=>`<h2>${h}</h2><p>${x}</p>`).join('')}<p class="row"><a class="btn solid" target="_blank" rel="noopener" href="${wa(CFG.phone,'Hello VELŌ, I have a question about '+t.toLowerCase()+'.')}">Ask us on WhatsApp</a></p><div class="chips">${Object.keys(POLICY).filter(x=>x!=k).map(x=>`<a class="btn" href="#/${x}">${POLICY[x][0]} →</a>`).join('')}</div></div>`;prices()}
 // ---- pages by address
-const PAGES={product,wishlist,collections,gifting,story,journal,article,create,box:boxer,search(){F.col='all';F.type='All';shop()},shop(b){F.col=COLS[b]?b:'all';F.type='All';F.q='';shop()}};
+const PAGES={delivery(){policy('delivery')},refunds(){policy('refunds')},privacy(){policy('privacy')},product,wishlist,collections,gifting,story,journal,article,create,box:boxer,search(){F.col='all';F.type='All';shop()},shop(b){F.col=COLS[b]?b:'all';F.type='All';F.q='';shop()}};
 function mark(){const h=location.hash;let t='#top';
 if(h.startsWith('#/')){t='#/'+h.split('/')[1];if(['#/shop','#/product'].includes(t))t='#/collections';if(t=='#/article')t='#/journal';if(t=='#/box')t='#/create';if(['#/signin','#/track','#/newpass'].includes(t))t='#/account'}
 else{const j=$('journal').getBoundingClientRect();if(j.top<innerHeight*.45&&j.bottom>140)t='#/journal'}
