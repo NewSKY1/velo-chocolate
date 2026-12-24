@@ -145,5 +145,5 @@ else{const j=$('journal').getBoundingClientRect();if(j.top<innerHeight*.45&&j.bo
 document.querySelectorAll('header nav a').forEach(a=>{const on=a.getAttribute('href')==t;a.classList.toggle('on',on);on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}
 function route(){const h=location.hash,sub=h.startsWith('#/');document.body.classList.toggle('sub-page',sub);mark();stopLive();maker=null;if($('bag').open)$('bag').close();if(RV.open)closeReveal(true);
 if(sub){const[,a,b]=h.split('/');V.className='pg-'+a;(PAGES[a]||PAGES.shop)(b);dress();document.title=(V.querySelector('h1')?.textContent||'VELŌ')+' · VELŌ';scrollTo({top:0,behavior:'instant'});if(a=='search')$('q').focus({preventScroll:true})}
-else{document.title='VELŌ Chocolate';V.innerHTML='';dress();const t=h.length>1&&document.getElementById(h.slice(1));if(t)t.scrollIntoView({behavior:'instant'});window.ScrollTrigger&&ScrollTrigger.refresh()}}
+else{document.title='VELŌ Chocolate';V.innerHTML='';V.className='';dress();const t=h.length>1&&document.getElementById(h.slice(1));if(t)t.scrollIntoView({behavior:'instant'});window.ScrollTrigger&&ScrollTrigger.refresh()}}
 addEventListener('hashchange',()=>{route();if(location.hash.startsWith('#/')&&location.hash!='#/search'){const t=V.querySelector('h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}}});

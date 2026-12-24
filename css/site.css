@@ -317,8 +317,7 @@ footer{text-align:left;padding:52px 22px 34px;font-size:.92rem}.fin{max-width:12
 .gbtn{display:flex;justify-content:center;min-height:44px;color-scheme:light}[data-oa][hidden]{display:none}
 /* account heading, and the way into the team workspace */
 [data-team][hidden]{display:none!important}.achead{align-items:center;margin-bottom:22px}#view .achead h1{font-size:clamp(1.9rem,7.6vw,3.4rem);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.achead .sub{margin:6px 0 0}
-.toteam{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#1a1512;color:#f6f1ee!important;border-radius:22px;padding:18px 22px;text-decoration:none;margin-bottom:22px}.toteam span{display:grid;gap:2px}.toteam b{font-weight:500;color:#dcb77f}.toteam small{opacity:.85}.toteam em{font-style:normal;font-size:1.2rem}
-.macct{display:grid;grid-template-columns:1fr;gap:10px;border-top:1px solid #f6f1ee2e;padding-top:16px}.isteam .macct{grid-template-columns:1fr 1fr}.macct .macc{border:0;padding-top:0}.isteam .macct a{text-align:center;border:1px solid #f6f1ee44;border-radius:30px;padding:11px;font-weight:500}.isteam .macct .mteam{background:#cfa56a;border-color:#cfa56a;color:#1a1512}
+.macct{display:grid;grid-template-columns:1fr;gap:10px;border-top:1px solid #f6f1ee2e;padding-top:16px}.macct .macc{border:0;padding-top:0}.isteam .macct a{text-align:center;border:1px solid #f6f1ee44;border-radius:30px;padding:11px;font-weight:500}.isteam .macct .mteam{background:#cfa56a;border-color:#cfa56a;color:#1a1512}
 .hteam{display:none}@media(min-width:900px){.macct{display:none!important}.hteam{display:block;color:#1a1512;background:#cfa56a;border-radius:30px;padding:9px 18px;font-size:.88rem;font-weight:500;text-decoration:none;white-space:nowrap}.isteam header .pill{display:none!important}}
 /* team workspace */
 body:has(.pg-admin)>header,body:has(.pg-admin)>footer,body:has(.pg-admin) .wafab{display:none}body:has(.pg-admin){background:#14100e}
@@ -360,3 +359,5 @@ body:has(.pg-admin)>header,body:has(.pg-admin)>footer,body:has(.pg-admin) .wafab
 .wk .wkcard label>span{display:block;font-size:.86rem;opacity:.8;margin:0 0 6px 4px}.wk .wkcard input[type=number]{background:none;color:#1a1512;border-color:#6b5f56;border-radius:18px;padding:12px 16px}.wk .wkcard ::placeholder{color:#6f635a}
 .wk .wkcard .ck{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer}.wk .wkcard .ck input{flex:none;width:20px;height:20px;min-height:0;padding:0;accent-color:#3a2b25}
 .wk .wkcard button{border-radius:30px;min-height:46px;border-color:#1a1512;color:#1a1512;width:100%}.wk .wkcard button:disabled{opacity:.55}.wk .wkcard .solid{background:#3a2b25;border-color:#3a2b25;color:#f6f1ee}
+.isteam #menuacc,.isteam .onlyme,.isteam header #acc{display:none}
+.wk .mf{max-width:none;margin-top:10px}.wk .mf .solid{justify-self:stretch}.wk .fl input{border-radius:12px;padding:11px 13px}.wk .wkleave{margin-top:14px;width:100%}@media(min-width:600px){.wk .wkleave{width:auto;min-width:170px}}@media(min-width:1000px){.wk .wkleave{display:none}}
