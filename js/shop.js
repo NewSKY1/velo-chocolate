@@ -4,6 +4,12 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),save=(k,v
 const RATE=12;let cur='USD';try{cur=localStorage.velocur=='GHS'?'GHS':'USD'}catch(e){}
 const m=(x,whole)=>cur=='GHS'?'GH₵'+(x*RATE).toFixed(whole?0:2):'$'+x.toFixed(whole?0:2);
 function prices(){document.querySelectorAll('[data-usd]').forEach(e=>e.textContent=m(+e.dataset.usd,'whole' in e.dataset));document.querySelectorAll('.cur').forEach(b=>{b.innerHTML=`<span${cur=='USD'?' class="sel"':''}>$</span> <span${cur=='GHS'?' class="sel"':''}>GH₵</span>`;b.setAttribute('aria-label',cur=='USD'?'$ GH₵, prices in dollars, switch to cedis':'$ GH₵, prices in cedis, switch to dollars')})}
+// ---- theme: Velo is the brand look, Light and Dark are remembered in this browser
+const theme=()=>document.documentElement.dataset.theme||'velo',themeBtns=x=>`<span class="thm" role="group" aria-label="Theme">${[['light','Light'],['dark','Dark'],['velo','Velo']].map(([k,l])=>`<button type="button" data-th="${k}" aria-pressed="${k==theme()}">${l}</button>`).join('')}</span>`;
+function paintTheme(){const t=theme();document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th==t));document.querySelector('[name=theme-color]').content={light:'#ffffff',dark:'#120e0c',velo:'#1a1512'}[t]}
+const thPop=o=>{const b=$('thbtn');b.setAttribute('aria-expanded',o);b.nextElementSibling.hidden=!o};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(b){const t=b.dataset.th;if(t=='velo')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;save('velotheme',t);paintTheme()}thPop(!!e.target.closest('#thbtn')&&$('thbtn').getAttribute('aria-expanded')=='false')});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('thbtn').getAttribute('aria-expanded')=='true'){thPop(false);$('thbtn').focus()}});addEventListener('storage',e=>{if(e.key=='velotheme'){if(['light','dark'].includes(e.newValue))document.documentElement.dataset.theme=e.newValue;else delete document.documentElement.dataset.theme;paintTheme()}});paintTheme();
 document.querySelectorAll('.cur').forEach(b=>b.onclick=()=>{cur=cur=='USD'?'GHS':'USD';save('velocur',cur);prices();draw();if($('codeform'))paintSum();else if(maker)maker.price()});
 let toastT;function toast(t){$('toast').textContent=t;$('toast').className='on';clearTimeout(toastT);toastT=setTimeout(()=>$('toast').className='',2600)}
 // ---- bag. cart holds amounts; made holds bars and boxes the visitor designed
