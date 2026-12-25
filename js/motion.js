@@ -42,21 +42,61 @@ const up=s(.62,.76),down=s(.82,.97),W=c.width,Hh=c.height;bar.style.visibility=u
 const i=p<.12?0:p<.3?1:p<.47?2:p<.66?3:p<.88?4:5;caps.forEach((e,n)=>e.classList.toggle('on',n==i))};requestAnimationFrame(step)}
 // ---- unwrapping the bar on the home page. The frames were rendered in Blender and follow the scroll
 (()=>{const FR=101,HALF=74,at=p=>{const v=p*63;return v<37?Math.min(73,Math.round(v*2)):Math.min(FR-1,HALF+Math.round(v-37))},file=i=>{const n=i<HALF?i>>1:i-37;return String(n).padStart(2,'0')+(i<HALF&&i%2?'h':'')},REST=48,box=$('bar3d'),pin=box.querySelector('.pin'),cv=document.createElement('canvas'),x=cv.getContext('2d'),beats=[...box.querySelectorAll('.beat')],SAY={diamond:['Signed in <em>chocolate.</em>','Our name, moulded into the heart of the bar.'],square:['Every square, <em>signed.</em>','Our symbol on each piece, and large on the back.']},sets={};
+const OP=calm?0:.38,PF=65,SPLIT=38,BF=41,CELL=12,open={full:[],half:[],bean:[],bar:{}},ease=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};let bits=null,soft=null,now=0;
 let style='diamond',cur=null,shown='',on=false,fade=1,old=null,seen=false;cv.setAttribute('aria-hidden','true');pin.prepend(cv);
 // load a coarse set first so scrolling works at once, then fill the gaps
 function load(s){if(sets[s])return;const L=sets[s]=Array(FR).fill(null),order=[...new Set([0,24,48,74,88,100,...[8,4,2,1].flatMap(k=>[...Array(Math.ceil(FR/k))].map((_,i)=>i*k))])],list=calm?[REST]:order;let n=0;const next=()=>{if(n>=list.length)return;const i=list[n++],im=new Image();im.onload=()=>{L[i]=im;pin.classList.add('live');shown='';if(calm)draw();next()};im.onerror=next;im.src=`img/seq/${s}/${file(i)}.webp`};for(let k=0;k<5;k++)next()}
+// the opening: a pod, its beans, and the wrapped bar turning to face you. Phones get smaller pictures, never fewer frames
+const small=innerWidth<700,dir='img/seq/open/'+(small?'s/':'l/'),two=i=>String(i).padStart(2,'0');
+function go(L,a,n,url){const o=[...new Set([a,n-1,...[8,4,2,1].flatMap(k=>[...Array(Math.ceil((n-a)/k))].map((_,i)=>a+i*k))])];let c=0;const next=()=>{if(c>=o.length)return;const i=o[c++],im=new Image();im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{L[i]=im;pin.classList.add('live');next()})};im.onerror=next;im.src=url(i)};for(let k=0;k<4;k++)next()}
+const one=(k,u)=>{const im=new Image();im.onload=()=>open[k]=im;im.src=dir+u};
+function loadOpen(){if(calm)return;go(open.full,0,SPLIT,i=>`${dir}full/${two(i)}.webp`);go(open.half,SPLIT,PF,i=>`${dir}half/${two(i)}.webp`);go(open.bean,SPLIT,PF,i=>`${dir}bean/${two(i)}.webp`);one('L','half/L.webp');one('R','half/R.webp');const b=new Image();b.onload=()=>bits=b;b.src=`img/seq/open/bits${small?'-s':''}.webp`;const f=new Image();f.onload=()=>soft=f;f.src='img/seq/open/soft.webp';loadBar(style)}
+function loadBar(st){if(open.bar[st])return;go(open.bar[st]=[],0,BF,i=>`${dir}${st}/${two(i)}.webp`)}
+const atf=p=>{const v=Math.min(63,p*63);return v<37?v*2:HALF+v-37};
 const near=(L,i)=>{for(let d=0;d<FR;d++){if(L[i-d])return L[i-d];if(L[i+d])return L[i+d]}return null};
 const size=()=>{const k=Math.min(devicePixelRatio,2),w=pin.clientWidth,h=pin.clientHeight;if(!w)return;cv.width=w*k;cv.height=h*k;shown='';if(calm)draw()};
-function put(im,a){if(!im||a<=0)return;const W=cv.width,H=cv.height,wide=pin.clientWidth>=900,h=wide?H*.98:Math.min(H*.76,W/.8*1.22),w=h*.8,X=wide?W*.7-w/2:(W-w)/2,Y=wide?H*.02:H*.095;x.globalAlpha=a;x.drawImage(im,X,Y,w,h);x.globalAlpha=1}
-function draw(){const L=sets[style],p=calm?24/63:cur,i=calm?REST:at(p),im=L&&near(L,i),key=style+(im?im.src:'')+fade.toFixed(2);if(key!=shown){shown=key;x.clearRect(0,0,cv.width,cv.height);if(fade<1&&old)put(near(sets[old]||[],i),1-fade);put(im,fade)}
-const b=p<.52?0:p<.77?1:2;beats.forEach((e,j)=>{if(e.classList.contains('on')!=(b==j))e.classList.toggle('on',b==j);e.inert=b!=j})}
+// where the bar sits, with a slow drift so it is never quite still
+function place(){const W=cv.width,H=cv.height,wide=pin.clientWidth>=900,h=wide?H*.9:Math.min(H*.76,W/.8*1.22);return{W,H,wide,h,cx:wide?W*.7:W/2,cy:(wide?H*.095:H*.095)+h/2}}
+function spot(P){const v=place(),k=calm?0:1,m=v.wide?1:.45;v.cx+=k*m*v.W*(.022*Math.sin(P*9.5)+.004*Math.sin(now*.55));v.cy+=k*v.H*(.006*Math.sin(now*.8)+.01*Math.sin(P*7));v.r=k*(.018*Math.sin(P*8+1)+.007*Math.sin(now*.62));return v}
+function pic(im,v,a,z=1,ratio=.8,rot=0){if(!im||a<=0)return;const h=v.h*z,w=h*ratio;x.save();x.globalAlpha=a;x.translate(v.cx,v.cy);x.rotate(v.r+rot);x.drawImage(im,-w/2,-h/2,w,h);x.restore()}
+// two neighbouring frames melt into each other, so slow scrolling never steps
+function mix(L,f,v,a,z,ratio,rot=0){if(!L||a<=0)return;const i=Math.floor(f),t=f-i,A=near(L,i),B=t>.04&&L[i+1];pic(A,v,a,z,ratio,rot);if(B&&A!==B)pic(B,v,a*t,z,ratio,rot)}
+// loose pieces: kind 0 and 1 beans, 2 crumbs, 3 gold. Each has its own depth, path and tumble
+const rnd=(n=>()=>(n=Math.imul(n^n>>>15,2246822519)+0x9e3779b9|0,((n^n>>>13)>>>0)/4294967296))(41),few=innerWidth<700,
+AIR=[...Array(few?24:52)].map((_,i)=>({k:[0,1,3,0,2,3,1,2][i%8],x:rnd(),y:rnd(),z:i%5==4?1.5+rnd()*.9:.3+rnd()*.6,t:rnd()*24,s:(rnd()<.5?-1:1)*(.8+rnd()*2),a:rnd()*6.3,d:rnd()*6.3})),
+DUST=[...Array(few?26:60)].map(()=>({x:rnd(),y:rnd(),z:.3+rnd()*1.2,d:rnd()*6.3,r:.5+rnd()*1.3})),
+BURST=[...Array(few?30:54)].map((_,i)=>{const a=i*2.39996+rnd()*.5,q=.35+rnd()*.95;return{k:i%7==6?3:i%2,a,q,vz:.25+rnd()*1.5,t:rnd()*24,s:(rnd()<.5?-1:1)*(10+rnd()*20),l:rnd()*.22,tw:.5+rnd()*.7,m:.75+rnd()*.5}});
+function bit(k,t,X,Y,size,a,blur,rot){const im=blur&&soft||bits;if(!im||a<=.01||X<-size||Y<-size||X>cv.width+size||Y>cv.height+size)return;t=((Math.floor(t)%24)+24)%24;const c=im.width/CELL;x.globalAlpha=Math.min(1,a);x.save();x.translate(X,Y);x.rotate(rot);x.drawImage(im,(t%12)*c,(k*2+(t>11?1:0))*c,c,c,-size/2,-size/2,size,size);x.restore();x.globalAlpha=1}
+function air(P,front){const W=cv.width,H=cv.height,wide=pin.clientWidth>=900,u=Math.min(W,H*1.1),p=(P-OP)/(1-OP);
+for(const o of AIR){if((o.z>1)!=front)continue;const w=o.k==3?ease(.02,.16,p)*(1-ease(.62,.8,p))+.25*ease(.02,.1,P):o.k==2?ease(.66,.8,p):1-.5*ease(.1,.5,p);if(w<=.02)continue;const Y=((o.y-P*o.z*1.5+10)%1.3)-.15,X=o.x+.02*Math.sin(now*.25+o.d)+.03*Math.sin(P*6+o.d),e=Math.min(1,Math.min(Y+.15,1.15-Y)*6);
+const dim=(wide?(X<.46?.4:1):(Y>.68?.35:1))*(front?.85:.55+.45*o.z)*(front&&Math.abs(X*W-(wide?W*.7:W/2))<H*.27?.12:1);bit(o.k,o.t+o.s*(now*.7+P*20),X*W,(Y+.012*Math.sin(now*.5+o.d))*H,u*(o.k>1?.072:.1)*o.z,w*e*dim*ease(0,.05,P+.02),front||o.z<.5,o.a+now*.05*o.s)}
+if(front)return;for(const o of DUST){const Y=((o.y-P*o.z*1.1-now*.006*o.z+10)%1.1)-.05,X=o.x+.015*Math.sin(now*.3+o.d);x.globalAlpha=(.12+.5*(.5+.5*Math.sin(now*1.1+o.d*3))**3)*(.4+.5*o.z);x.fillStyle='#f0c98a';x.beginPath();x.arc(X*W,Y*H,o.r*o.z*Math.max(1,W/1100),0,7);x.fill()}x.globalAlpha=1}
+// beans thrown out of the pod: those with depth rush past, the rest curl round the bar as it arrives
+function burst(q,v,front){const b=(q-.5)/.52;if(b<=0)return;const u=Math.min(cv.width,cv.height*1.1);
+for(const o of BURST){const t=Math.max(0,b-o.l)/(1-o.l);if(t<=0)continue;const z=-.25+o.vz*t*1.35;if((z>.42)!=front)continue;const f=1/Math.max(.09,1.05-z*.72),d=(1-(1-t)**2.2)*o.q,an=o.a+o.tw*t*1.5,X=v.cx+Math.cos(an)*d*u*.5*f,Y=v.cy+Math.sin(an)*d*u*.44*f+u*.1*t*t,big=z>.95;
+bit(o.k,o.t+o.s*t,X,Y,u*(o.k==3?.05:.078)*o.m*f,Math.min(1,t*5)*(1-ease(1.05,1.36,z))*(1-ease(.84,1.02,b)),big,an)}}
+function glow(v,a,g){const r=v.h*(.62+g*.25),c=x.createRadialGradient(v.cx,v.cy,0,v.cx,v.cy,r);c.addColorStop(0,`rgba(214,138,62,${a})`);c.addColorStop(.45,`rgba(150,84,38,${a*.42})`);c.addColorStop(1,'rgba(90,50,24,0)');x.fillStyle=c;x.fillRect(v.cx-r,v.cy-r,r*2,r*2)}
+function shine(v,P){const f=(P*3.1+now*.035)%1.6-.3,w=v.h*.8,X=v.cx-w*.8+w*1.6*f,g=x.createLinearGradient(X-w*.22,v.cy-w*.1,X+w*.22,v.cy+w*.1);g.addColorStop(0,'rgba(255,226,180,0)');g.addColorStop(.5,'rgba(255,226,180,.13)');g.addColorStop(1,'rgba(255,226,180,0)');x.globalCompositeOperation='source-atop';x.fillStyle=g;x.fillRect(0,0,v.W,v.H);x.globalCompositeOperation='source-over'}
+function draw(){const L=sets[style],P=calm?1:cur,q=OP?P/OP:1,p=calm?24/63:Math.max(0,(P-OP)/(1-OP)),v=spot(P);if(!v.W)return;x.clearRect(0,0,v.W,v.H);
+if(!OP){pic(L&&near(L,REST),v,1);x.globalAlpha=1}
+else{ // the subject first, so light can sweep over it alone
+if(q<1){ // one unbroken shot: the bar waits inside the pod, the halves swing past on both sides, the beans fly by
+const e=Math.min(1,q/.66),f1=(.55*e+.45*ease(0,1,e))*39,f=f1<14?f1:14+(f1-14)*2,z0=(.82+.3*ease(0,.5,q)+.42*ease(.3,.8,q))*1.06,out=Math.max(0,(q-.66)/.26),cy=v.cy+v.h*.13*(1-ease(0,.4,q)),w={...v,cy},inA=ease(-.02,.1,q),bt=Math.min(1,Math.max(0,(q-.44)/.56)),bs=1-(1-bt)**2.1;
+if(q>.44)mix(open.bar[style],bs*(BF-1),{...v,cy:cy+(v.cy-cy)*ease(.44,.9,q)},1,.3+.7*(bt*bt*(3-2*bt)*.55+bs*.45),1.2);
+if(f<SPLIT){mix(open.full,Math.min(f,SPLIT-1),w,inA,z0,1);const j=f-SPLIT+1;if(j>0){pic(near(open.half,SPLIT),w,j,z0,1);pic(near(open.bean,SPLIT),w,j,z0,1)}}
+else{const side=v.wide?v.W*1.15:v.W*1.5,o=.22*out+.78*out*out,g=z0*(1+.9*o);
+if(out<=0)mix(open.half,f,w,1,z0,1);else if(out<1.1){pic(open.L,{...w,cx:w.cx-side*o,cy:w.cy+v.h*.05*o},1,g,1,-.22*o);pic(open.R,{...w,cx:w.cx+side*o,cy:w.cy-v.h*.03*o},1,g,1,.22*o)}
+const bo=Math.max(0,(q-.56)/.36);if(bo<1)mix(open.bean,Math.min(f,PF-1),w,1-ease(.62,1,bo),z0*(1+bo*1.2+5.5*bo**2.4),1,.16*bo)}}
+else{if(fade<1&&old)mix(sets[old]||[],atf(p),v,1-fade,1,.8);mix(L,atf(p),v,fade,1,.8)}
+shine(v,P);x.globalCompositeOperation='destination-over';burst(q,v,false);air(P,false);glow(v,.2+.5*ease(.36,.62,q)*(1-ease(.66,1.1,q)),ease(.3,.7,q));x.globalCompositeOperation='source-over';if(q<1.02)burst(q,v,true);air(P,true)}
+const b=OP&&q<.56?0:v.wide&&q<.87&&OP?-1:OP&&q<.985?1:p<.52?2:p<.77?3:4,on3=calm?2:b;beats.forEach((e,j)=>{if(e.classList.contains('on')!=(on3==j))e.classList.toggle('on',on3==j);e.inert=on3!=j});const sw=box.querySelector('.styles');if(sw)sw.classList.toggle('wait',!calm&&q<.95)}
 const prog=()=>{const b=box.getBoundingClientRect();return Math.min(1,Math.max(0,-b.top/Math.max(1,b.height-innerHeight)))};let last=0;
-function frame(n){if(!on)return;requestAnimationFrame(frame);const dt=Math.min(.1,Math.max(0,(n-last)/1000));last=n;const to=prog();cur=cur===null?to:cur+(to-cur)*(1-Math.exp(-dt*5));fade=Math.min(1,fade+dt*1.8);draw()}
-box.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{if(style==b.dataset.style)return;old=style;fade=calm?1:0;style=b.dataset.style;load(style);box.querySelectorAll('[data-style]').forEach(q=>q.setAttribute('aria-pressed',q==b));$('b2h').innerHTML=SAY[style][0];$('b2p').textContent=SAY[style][1];if(calm)draw()});
+function frame(n){if(!on)return;requestAnimationFrame(frame);const dt=Math.min(.1,Math.max(0,(n-last)/1000));last=n;now+=dt;const to=prog();cur=cur===null?to:cur+(to-cur)*(1-Math.exp(-dt*4));fade=Math.min(1,fade+dt*1.8);draw()}
+box.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{if(style==b.dataset.style)return;old=style;fade=calm?1:0;style=b.dataset.style;load(style);if(!calm)loadBar(style);box.querySelectorAll('[data-style]').forEach(q=>q.setAttribute('aria-pressed',q==b));$('b2h').innerHTML=SAY[style][0];$('b2p').textContent=SAY[style][1];if(calm)draw()});
 new ResizeObserver(size).observe(pin);
-new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();load(style)}},{rootMargin:'1400px'}).observe(box);
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();loadOpen();setTimeout(()=>load(style),calm?0:500)}},{rootMargin:'1400px'}).observe(box);
 if(!calm)new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!on){on=true;last=performance.now();requestAnimationFrame(frame)}else on=v}).observe(pin);
-window.unwrap={at:()=>[cur,sets[style]&&sets[style].filter(Boolean).length]}})();
+window.unwrap={at:()=>[cur,sets[style]&&sets[style].filter(Boolean).length,[open.full,open.half,open.bean].reduce((t,l)=>t+l.filter(Boolean).length,0),(open.bar[style]||[]).filter(Boolean).length],set:(P,t)=>{on=false;cur=P;now=t;draw()}}})();
 // ---- opening
 const IN=$('intro'),SC=[...IN.querySelectorAll('.scene')],CV=$('pour');let timers=[],raf;
 function pourUp(){const c=CV.getContext('2d'),W=CV.width=innerWidth,H=CV.height=innerHeight,t0=performance.now();CV.style.opacity=1;
