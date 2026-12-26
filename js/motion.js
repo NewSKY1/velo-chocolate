@@ -41,8 +41,8 @@ const roast=s(.46,.62);bean.style.transform=`scale(${1.25-.2*s(.2,.6)})`;bean.st
 const up=s(.62,.76),down=s(.82,.97),W=c.width,Hh=c.height;bar.style.visibility=up>=1?'visible':'hidden';bar.style.transform=`scale(${1.1-.1*down})`;x.clearRect(0,0,W,Hh);if(up>0&&down<1)wave(c,x,Hh*(1.12-1.3*up+1.32*down),W,Hh,now,[[26,0,'#6a3d26'],[18,30,'#3b2015']]);
 const i=p<.12?0:p<.3?1:p<.47?2:p<.66?3:p<.88?4:5;caps.forEach((e,n)=>e.classList.toggle('on',n==i))};requestAnimationFrame(step)}
 // ---- unwrapping the bar on the home page. The frames were rendered in Blender and follow the scroll
-(()=>{const NA=147,NB=40,NC=80,FR=NA+NB+NC,file=i=>i<NA?'a'+String(i).padStart(3,'0'):i<NA+NB?'b'+String(i-NA).padStart(2,'0'):'c'+String(i-NA-NB).padStart(2,'0'),REST=52,box=$('bar3d'),pin=box.querySelector('.pin'),cv=document.createElement('canvas'),x=cv.getContext('2d'),beats=[...box.querySelectorAll('.beat')],SAY={diamond:['Signed in <em>chocolate.</em>','Our name, moulded into the heart of the bar.'],square:['Every square, <em>signed.</em>','Our symbol, moulded into each piece.']},sets={};
-const OP=calm?0:.38,PF=65,SPLIT=38,BF=41,CELL=24,open={full:[],half:[],bean:[],bar:{}},ease=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};let moving=1,bits=null,soft=null,now=0;
+(()=>{const NA=147,NB=120,NC=80,FR=NA+NB+NC,file=i=>i<NA?'a'+String(i).padStart(3,'0'):i<NA+NB?'t'+String(i-NA).padStart(3,'0'):'c'+String(i-NA-NB).padStart(2,'0'),REST=52,box=$('bar3d'),pin=box.querySelector('.pin'),cv=document.createElement('canvas'),x=cv.getContext('2d'),beats=[...box.querySelectorAll('.beat')],SAY={diamond:['Signed in <em>chocolate.</em>','Our name, moulded into the heart of the bar.'],square:['Every square, <em>signed.</em>','Our symbol on each piece, and large on the back.']},sets={};
+const OP=calm?0:.33,PF=65,SPLIT=38,BF=41,CELL=24,open={full:[],half:[],bean:[],bar:{}},ease=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};let moving=1,bits=null,soft=null,now=0;
 let style='diamond',cur=null,shown='',on=false,fade=1,old=null,seen=false;cv.setAttribute('aria-hidden','true');pin.prepend(cv);
 // load a coarse set first so scrolling works at once, then fill the gaps
 function load(s){if(sets[s])return;const L=sets[s]=Array(FR).fill(null);if(calm){const im=new Image();im.onload=()=>{L[REST]=im;pin.classList.add('live');draw()};im.src=`${base}${s}/${file(REST)}.webp`;return}go(L,0,FR,i=>`${base}${s}/${file(i)}.webp`)}
@@ -52,9 +52,9 @@ function go(L,a,n,url,keep){const o=[...new Set([a,n-1,...[16,8,4,2,1].flatMap(k
 const one=(k,u)=>{const im=new Image();im.onload=()=>open[k]=im;im.src=dir+u};
 function loadOpen(){if(calm)return;go(open.full,0,SPLIT,i=>`${dir}full/${two(i)}.webp`);go(open.half,SPLIT,PF,i=>`${dir}half/${two(i)}.webp`);go(open.bean,SPLIT,PF,i=>`${dir}bean/${two(i)}.webp`);one('L','half/L.webp');one('R','half/R.webp');const b=new Image();b.onload=()=>bits=b;b.src=`img/seq/open/bits${small?'-s':''}.webp`;const f=new Image();f.onload=()=>soft=f;f.src='img/seq/open/soft.webp';loadBar(style)}
 function loadBar(st){if(open.bar[st])return;go(open.bar[st]=[],0,BF,i=>`${dir}${st}/${two(i)}.webp`)}
-// scroll to picture: the paper and foil, then a slow swing to one side and back, then the snap
-const ease5=v=>v*v*v*(v*(v*6-15)+10),swing=u=>{const g=u<.5?-.3+.85*ease5(u*2):.55-.9*ease5(u*2-1);return NA+(g+.36)/.91*(NB-1)},
-atf=p=>p<.52?p/.52*(NA-1):p<.76?swing((p-.52)/.24):NA+NB+Math.min(1,(p-.76)/.24)*(NC-1);
+// scroll to picture: the paper and foil, then one slow full turn, then the snap
+const TA=.42,TB=.78,turn=u=>NA+(.5*u+.5*u*u*(3-2*u))*(NB-1),
+atf=p=>p<TA?p/TA*(NA-1):p<TB?turn((p-TA)/(TB-TA)):NA+NB+Math.min(1,(p-TB)/(1-TB))*(NC-1);
 const near=(L,i)=>{for(let d=0;d<FR;d++){if(L[i-d])return L[i-d];if(L[i+d])return L[i+d]}return null};
 const size=()=>{const k=Math.min(devicePixelRatio,2),w=pin.clientWidth,h=pin.clientHeight;if(!w)return;cv.width=w*k;cv.height=h*k;shown='';if(calm)draw()};
 // where the bar sits, with a slow drift so it is never quite still
@@ -63,7 +63,7 @@ function spot(P){const v=place(),k=calm?0:1,m=v.wide?1:.45;v.cx+=k*m*v.W*(.022*M
 function pic(im,v,a,z=1,ratio=.8,rot=0){if(!im||a<=0)return;const h=v.h*z,w=h*ratio;x.save();x.globalAlpha=a;x.translate(v.cx,v.cy);x.rotate(v.r+rot);x.drawImage(im,-w/2,-h/2,w,h);x.restore()}
 // two neighbouring frames melt into each other, so slow scrolling never steps
 function mix(L,f,v,a,z,ratio,rot=0){if(!L||a<=0)return;let i=Math.floor(f),j=i+1;if(!L[i]&&L[i-1])i--;if(!L[j]&&L[j+1])j++;const A=L[i],B=L[j];if(!A||!B||f==i)return pic(A||near(L,Math.round(f)),v,a,z,ratio,rot); // at rest it settles on one clean picture
-const m=(f-i)/(j-i),t=Math.round(m)+(m-Math.round(m))*moving;if(t<.985)pic(A,v,a,z,ratio,rot);if(t>.015)pic(B,v,a*t,z,ratio,rot)}
+const m=(f-i)/(j-i),t=Math.min(1,Math.max(0,(m-.5)*2+.5));if(t<.985)pic(A,v,a,z,ratio,rot);if(t>.015)pic(B,v,a*t,z,ratio,rot)}
 // loose pieces: kind 0 and 1 beans, 2 crumbs, 3 gold. Each has its own depth, path and tumble
 const rnd=(n=>()=>(n=Math.imul(n^n>>>15,2246822519)+0x9e3779b9|0,((n^n>>>13)>>>0)/4294967296))(41),few=innerWidth<700,
 AIR=[...Array(few?24:52)].map((_,i)=>({k:[0,1,3,0,2,3,1,2][i%8],x:rnd(),y:rnd(),z:i%5==4?1.5+rnd()*.9:.3+rnd()*.6,t:rnd()*24,s:(rnd()<.5?-1:1)*(.8+rnd()*2),a:rnd()*6.3,d:rnd()*6.3})),
@@ -80,7 +80,7 @@ for(const o of BURST){const t=Math.max(0,b-o.l)/(1-o.l);if(t<=0)continue;const z
 bit(o.k,o.t+o.s*t,X,Y,u*(o.k==3?.05:.078)*o.m*f,Math.min(1,t*5)*(1-ease(1.05,1.36,z))*(1-ease(.84,1.02,b)),big,an)}}
 const GL=document.createElement('canvas');GL.width=GL.height=256;{const g=GL.getContext('2d'),c=g.createRadialGradient(128,128,0,128,128,128);c.addColorStop(0,'rgba(214,138,62,1)');c.addColorStop(.45,'rgba(150,84,38,.42)');c.addColorStop(1,'rgba(90,50,24,0)');g.fillStyle=c;g.fillRect(0,0,256,256)}
 function glow(v,a,g){const r=v.h*(.62+g*.25);x.globalAlpha=a;x.drawImage(GL,v.cx-r,v.cy-r,r*2,r*2);x.globalAlpha=1}
-function shine(v,P,k=1){const f=(P*3.1+now*.035)%1.6-.3,w=v.h*.8,X=v.cx-w*.8+w*1.6*f,g=x.createLinearGradient(X-w*.22,v.cy-w*.1,X+w*.22,v.cy+w*.1);g.addColorStop(0,'rgba(255,226,180,0)');g.addColorStop(.5,`rgba(255,226,180,${(.13*k).toFixed(3)})`);g.addColorStop(1,'rgba(255,226,180,0)');x.globalCompositeOperation='source-atop';x.fillStyle=g;x.fillRect(X-w*.3,0,w*.6,v.H);x.globalCompositeOperation='source-over'}
+function shine(v,P,k=1){const f=(P*3.1+now*.035)%1.6-.3,w=v.h*.8,X=v.cx-w*.8+w*1.6*f,g=x.createLinearGradient(X-w*.22,v.cy-w*.1,X+w*.22,v.cy+w*.1);g.addColorStop(0,'rgba(255,226,180,0)');g.addColorStop(.5,`rgba(255,226,180,${(.13*k).toFixed(3)})`);g.addColorStop(1,'rgba(255,226,180,0)');x.globalCompositeOperation='source-atop';x.fillStyle=g;x.fillRect(X-w*.6,0,w*1.2,v.H);x.globalCompositeOperation='source-over'}
 function draw(){const L=sets[style],P=calm?1:cur,q=OP?P/OP:1,p=calm?24/63:Math.max(0,(P-OP)/(1-OP)),v=spot(P);if(!v.W)return;x.clearRect(0,0,v.W,v.H);
 if(!OP){pic(L&&near(L,REST),v,1);x.globalAlpha=1}
 else{ // the subject first, so light can sweep over it alone
@@ -92,15 +92,17 @@ else{const side=v.wide?v.W*1.15:v.W*1.5,o=.22*out+.78*out*out,g=z0*(1+.9*o);
 if(out<=0)mix(open.half,f,w,1,z0,1);else if(out<1.1){pic(open.L,{...w,cx:w.cx-side*o,cy:w.cy+v.h*.05*o},1,g,1,-.22*o);pic(open.R,{...w,cx:w.cx+side*o,cy:w.cy-v.h*.03*o},1,g,1,.22*o)}
 const bo=Math.max(0,(q-.56)/.36);if(bo<1)mix(open.bean,Math.min(f,PF-1),w,1-ease(.62,1,bo),z0*(1+bo*1.2+5.5*bo**2.4),1,.16*bo)}}
 else{const F=atf(p),ra=F>=NA+NB-.5?1.1:.8;mix(sets[old]||[],F,v,1-fade,1,ra);mix(L,F,v,fade,1,ra)}
-if(p<.8)shine(v,P,1-ease(.7,.8,p));x.globalCompositeOperation='destination-over';burst(q,v,false);air(P,false);glow(v,.2+.5*ease(.36,.62,q)*(1-ease(.66,1.1,q))+.34*ease(.76,.95,p),ease(.3,.7,q));x.globalCompositeOperation='source-over';if(q<1.02)burst(q,v,true);air(P,true)}
-const b=OP&&q<.56?0:v.wide&&q<.87&&OP?-1:OP&&q<.985?1:p<.51?2:p<.77?3:4,on3=calm?2:b;beats.forEach((e,j)=>{if(e.classList.contains('on')!=(on3==j))e.classList.toggle('on',on3==j);e.inert=on3!=j});const sw=box.querySelector('.styles');if(sw)sw.classList.toggle('wait',!calm&&q<.95)}
+if(p<.82)shine(v,P,1-ease(.74,.82,p));x.globalCompositeOperation='destination-over';burst(q,v,false);air(P,false);glow(v,.2+.5*ease(.36,.62,q)*(1-ease(.66,1.1,q))+.34*ease(.78,.95,p),ease(.3,.7,q));x.globalCompositeOperation='source-over';if(q<1.02)burst(q,v,true);air(P,true)}
+const b=OP&&q<.56?0:v.wide&&q<.87&&OP?-1:OP&&q<.985?1:p<TA?2:p<TB?3:4,on3=calm?2:b;beats.forEach((e,j)=>{if(e.classList.contains('on')!=(on3==j))e.classList.toggle('on',on3==j);e.inert=on3!=j});const sw=box.querySelector('.styles');if(sw)sw.classList.toggle('wait',!calm&&q<.95)}
 const prog=()=>{const b=box.getBoundingClientRect();return Math.min(1,Math.max(0,-b.top/Math.max(1,b.height-innerHeight)))};let last=0,vel=0; // a spring follows the scroll, so each turn of the mouse wheel starts and ends softly
-function frame(n){if(!on)return;requestAnimationFrame(frame);const dt=Math.min(.1,Math.max(0,(n-last)/1000));last=n;now+=dt;const to=prog();if(cur===null)cur=to;else for(let k=0,h=dt/4;k<4;k++){vel+=((to-cur)*49-vel*14)*h;cur+=vel*h}moving+=(Math.min(1,Math.abs(vel)*70)-moving)*(1-Math.exp(-dt*9));fade=Math.min(1,fade+dt*1.8);draw()}
+// the glide always ends exactly on one clean picture, never between two
+let rin=-1,rout=0;function rest(P){if(P===rin)return rout;rin=P;rout=P;if(P<=OP||P>=1)return P;let b=9;for(let k=0;k<=24;k++){const Q=P+(k%2?1:-1)*Math.ceil(k/2)*.00015;if(Q<=OP||Q>=1)continue;const f=atf((Q-OP)/(1-OP)),d=Math.abs(f-Math.round(f));if(d<b-.02){b=d;rout=Q}}return rout}
+function frame(n){if(!on)return;requestAnimationFrame(frame);const dt=Math.min(.1,Math.max(0,(n-last)/1000));last=n;now+=dt;const to=rest(prog());if(cur===null)cur=to;else for(let k=0,h=dt/4;k<4;k++){vel+=((to-cur)*49-vel*14)*h;cur+=vel*h}moving+=(Math.min(1,Math.abs(vel)*70)-moving)*(1-Math.exp(-dt*9));fade=Math.min(1,fade+dt*1.8);draw()}
 box.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{if(style==b.dataset.style)return;old=style;fade=calm?1:0;style=b.dataset.style;load(style);if(!calm)loadBar(style);box.querySelectorAll('[data-style]').forEach(q=>q.setAttribute('aria-pressed',q==b));$('b2h').innerHTML=SAY[style][0];$('b2p').textContent=SAY[style][1];if(calm)draw()});
 new ResizeObserver(size).observe(pin);
 new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();loadOpen();setTimeout(()=>load(style),calm?0:500)}},{rootMargin:'1400px'}).observe(box);
 if(!calm)new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!on){on=true;last=performance.now();requestAnimationFrame(frame)}else on=v}).observe(pin);
-window.unwrap={at:()=>[cur,sets[style]&&sets[style].filter(Boolean).length,[open.full,open.half,open.bean].reduce((t,l)=>t+l.filter(Boolean).length,0),(open.bar[style]||[]).filter(Boolean).length],set:(P,t,m=1)=>{on=false;cur=P;now=t;moving=m;draw()}}})();
+window.unwrap={rest,at:()=>[cur,sets[style]&&sets[style].filter(Boolean).length,[open.full,open.half,open.bean].reduce((t,l)=>t+l.filter(Boolean).length,0),(open.bar[style]||[]).filter(Boolean).length],set:(P,t,m=1)=>{on=false;cur=P;now=t;moving=m;draw()}}})();
 // ---- opening
 const IN=$('intro'),SC=[...IN.querySelectorAll('.scene')],CV=$('pour');let timers=[],raf;
 function pourUp(){const c=CV.getContext('2d'),W=CV.width=innerWidth,H=CV.height=innerHeight,t0=performance.now();CV.style.opacity=1;
@@ -112,7 +114,7 @@ const behind=on=>document.querySelectorAll('header,main,footer,.skip').forEach(x
 function runIntro(){timers.forEach(clearTimeout);IN.hidden=false;IN.classList.remove('out');document.body.classList.add('intro');behind(true);$('skip').focus({preventScroll:true});CV.style.opacity=0;SC.forEach(x=>x.classList.remove('on'));
 const br=IN.querySelector('.brand');br.style.opacity=1;br.replaceWith(br.cloneNode(true));window.gsap&&gsap.globalTimeline.pause();
 const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
-at(1700,()=>{IN.querySelector('.brand').style.opacity=0;SC[0].classList.add('on')});at(2500,()=>SC[1].classList.add('on'));at(3200,pourUp);at(4000,()=>SC[2].classList.add('on'));at(5300,endIntro)}
+at(2000,()=>{IN.querySelector('.brand').style.opacity=0;SC[0].classList.add('on')});at(2950,()=>SC[1].classList.add('on'));at(3850,pourUp);at(4650,()=>SC[2].classList.add('on'));at(6000,endIntro)}
 $('skip').onclick=endIntro;$('replay').onclick=runIntro;IN.hidden=true;
 let seen=false;try{seen=sessionStorage.veloseen;sessionStorage.veloseen=1}catch(e){}
 if(seen||location.hash.startsWith('#/')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.remove('intro');else runIntro();
